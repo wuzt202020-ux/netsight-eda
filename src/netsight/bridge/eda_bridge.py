@@ -100,20 +100,56 @@ if (primitiveIds.length) {
 }
 
 let markersOk = false;
+let zoomedOk = false;
+let zoomBounds = null;
 if (markers.length) {
   markersOk = Boolean(
     await eda.dmt_EditorControl.generateIndicatorMarkers(
       markers,
       { r: 255, g: 56, b: 56, alpha: 255 },
-      3,
-      true,
+      4,
+      false,
       tabId
     )
   );
+  // 计算命中坐标包围盒，使用 zoomToRegion 拉近到清晰的特写视口
+  const pts = markers.filter((m) => typeof m.x === 'number' && typeof m.y === 'number');
+  if (pts.length) {
+    let minX = pts[0].x, maxX = pts[0].x, minY = pts[0].y, maxY = pts[0].y;
+    for (const p of pts) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+    const spanX = maxX - minX;
+    const spanY = maxY - minY;
+    const padX = Math.max(190, spanX * 0.25);
+    const padY = Math.max(130, spanY * 0.28);
+    const left = minX - padX;
+    const right = maxX + padX;
+    const top = maxY + padY;
+    const bottom = minY - padY;
+    zoomBounds = { left, right, top, bottom };
+    try {
+      zoomedOk = Boolean(await eda.dmt_EditorControl.zoomToRegion(left, right, top, bottom, tabId));
+    } catch (e) {
+      zoomedOk = false;
+    }
+    if (!zoomedOk) {
+      try {
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        zoomedOk = Boolean(await eda.dmt_EditorControl.zoomTo(cx, cy, 240, tabId));
+      } catch (e) {
+        zoomedOk = false;
+      }
+    }
+  }
 } else if (selectedOk) {
-  await eda.dmt_EditorControl.zoomToSelectedPrimitives(tabId);
+  zoomedOk = Boolean(await eda.dmt_EditorControl.zoomToSelectedPrimitives(tabId));
 } else {
-  await eda.dmt_EditorControl.zoomToAllPrimitives(tabId);
+  zoomedOk = Boolean(await eda.dmt_EditorControl.zoomToAllPrimitives(tabId));
 }
 
 await sleep(1200);
@@ -148,6 +184,8 @@ return {
   selectedOk,
   markerCount: markers.length,
   markersOk,
+  zoomedOk,
+  zoomBounds,
   imageMime,
   imageSize,
   imageB64,
@@ -204,7 +242,7 @@ def _clean_env() -> dict[str, str]:
     return env
 
 
-def build_indicator_markers(evidences: list[EvidenceRef], radius: float = 22.0) -> list[dict[str, Any]]:
+def build_indicator_markers(evidences: list[EvidenceRef], radius: float = 34.0) -> list[dict[str, Any]]:
     """从标准 EvidenceRef 列表生成嘉立创 EDA 指示标记对象数组（红圈 + 中心点）。"""
     markers: list[dict[str, Any]] = []
     seen_xy: set[tuple[float, float]] = set()
@@ -315,6 +353,8 @@ class LcedaBridge:
         session_id: str | None = None,
         clear_after: bool = False,
         headless: bool = False,
+        radius: float = 34.0,
+        close_temp_session: bool = False,
     ) -> dict[str, Any]:
         """在嘉立创 EDA 中打开目标图页、高亮选中图元、绘制红圈指示标记并可选保存截图。"""
         if not evidences:
@@ -330,7 +370,7 @@ class LcedaBridge:
         ] or [primary]
 
         primitive_ids = list(dict.fromkeys(e.primitive_id for e in sheet_evidences if e.primitive_id))
-        markers = build_indicator_markers(sheet_evidences)
+        markers = build_indicator_markers(sheet_evidences, radius=radius)
 
         opened_temp_session = False
         sid = session_id
@@ -386,9 +426,11 @@ class LcedaBridge:
                 "selected_ok": val.get("selectedOk", False),
                 "marker_count": val.get("markerCount", 0),
                 "markers_ok": val.get("markersOk", False),
+                "zoomed_ok": val.get("zoomedOk", False),
+                "zoom_bounds": val.get("zoomBounds"),
                 "screenshot_path": saved_screenshot,
                 "image_size": val.get("imageSize", 0),
             }
         finally:
-            if opened_temp_session and sid and (clear_after or headless):
+            if opened_temp_session and sid and (clear_after or headless or close_temp_session):
                 self.close_session(sid, destroy=True)
