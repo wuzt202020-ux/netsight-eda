@@ -5,6 +5,27 @@
 
 ---
 
+## 0. 报名立项表单精炼参考（对应官方「报名立项」4 项核心字段）
+
+以下内容严格对应活动页「报名立项」阶段的 4 项官方人工审核要点，可直接按实际表单字段摘取填写：
+
+1. **目标用户与核心任务**：面向硬件工程师、开源硬件复审者与设计评审团队，解决接手陌生或多页 `.eprj3` 原理图时高频人工翻查（悬空引脚、跨页信号追踪、总线成员、上拉电平域冲突、拼写近似导致的伪连通断线）耗时易漏，以及直接把原理图交给大模型产生连接关系幻觉的痛点。
+2. **嘉立创 EDA CLI API 与 `.eprj3` 实质接入方式**：
+   - **离线确定性图谱层**：纯 Python 3.10+ 标准库零依赖直接解析嘉立创 EDA 专业版 `.eprj3` / `.esch2` 工程（86 引脚真机坐标校准 0 误差 + 墓碑行归并 + 跨页合并 + 原生总线展开），并与官方 CLI 导出的 Protel2 网表完成逐引脚 100% 电气等价交叉验证；
+   - **实时客户端桥接层**：通过本机嘉立创 EDA 专业版 CLI（`lceda-pro.exe` 扩展 API）真实驱动运行中的编辑器自动切换图页（`openDocument`）、选中高亮图元（`selectPrimitives`）、绘制红圈指示标记（`generateIndicatorMarkers`）、区域特写缩放（`zoomToRegion`）并导出画布 PNG 截图（`getCurrentRenderedAreaImage`）。
+3. **核心立项目标（G1–G6 可量化核验）**：
+   - G1：单页/多页/总线 `.eprj3` 解析与官方 Protel2 网表 100% 电气等价；
+   - G2：11 个确定性只读审图工具（每条结论附带坐标与图元 ID `EvidenceRef`）及 3 案种子缺陷 100% 精准零误报；
+   - G3：薄 LLM 审图问答与越界拒答护栏（43 题黄金题库可答准确率 ≥ 95%、越界拒答准确率 ≥ 90%、证据引用率 ≥ 95%）；
+   - G4：嘉立创 EDA 真机画布联动溯源（CLI 与 MCP 实测切页/红圈/缩放/截图）；
+   - G5：多模型厂商同版本兼容评测台（实测验证 DeepSeek、Google Gemini、月之暗面 Kimi ≥ 3 家厂商全绿通过）；
+   - G6：三形态交付（CLI + 零依赖 stdio MCP Server + 中文 Skill）+ ≥ 3 套真实可复现 `.eprj3` 案例 + 一键复现套件与演示视频。
+4. **正常与异常场景验收样例**：
+   - **正常场景**：`case01` 单页精准报出唯一悬空脚 `U2.7 (DISCH)`；`case02` 三页工程追踪 5 个跨页网络并检出 `UART_TX (U2.6, MCU)` ↔ `UART_TXD (J2.3, Sensor)` 拼写失配单端网络，联动编辑器自动切至 `MCU` 页红圈高亮；`case03` 展开原生总线 `DATA[0:3]` 并检出 4 项缺陷（含 5V/3V3 上拉电源域冲突）且分压电阻 `R4` 零误报。
+   - **异常/越界场景**：查询工程中不存在的位号（`U99` / `U5`）或网络（`SPI_MOSI` / `CAN_H` / `ADDR[0:7]`），或询问原理图不含的器件数据手册参数（`AMS1117-3.3` 最大输出电流、`AT24C02` 页写入周期等）时，严格触发拒答（`refused: true`），拒绝编造连接或记忆数值。
+
+---
+
 ## 1. 基本信息
 
 | 字段 | 内容 |
@@ -91,3 +112,12 @@ python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question do
 python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/gemini/per_question.jsonl --cases cases
 python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/moonshot/per_question.jsonl --cases cases
 ```
+
+---
+
+## 7. 已知限制与适用边界
+
+1. 当前聚焦 `.eprj3` / `.esch2` 原理图电气拓扑与设计规则审图，暂不覆盖 PCB 物理布线/DRC 检查；
+2. 确定性图谱不含芯片官方数据手册电气极限与 SPICE 仿真波形，对应问题严格拒答并引导查阅原厂数据手册；
+3. 画布高亮/红圈/聚焦/截图联动需本机已运行嘉立创 EDA 专业版 V4.1.60+ 客户端（离线审图与评测不依赖客户端）；
+4. 多厂商批量跑批在低配/免费 API 档位可能触发 429 限流，已内置 `Retry-After` 退避自动恢复。

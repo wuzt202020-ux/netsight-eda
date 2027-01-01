@@ -59,9 +59,14 @@
 | **Google Gemini** | `gemini-4-hydrogen` | `gemini-4-hydrogen` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | **0.9702** | **0.9907** | 7195 ms | ✅ |
 | **月之暗面 Kimi** | `kimi-k3.2-flash` | `kimi-k3.2-flash` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | 0.9240 | **0.9851** | 22552 ms | ✅ |
 
-> 三家厂商在精确同一代码基线 `2be3011` 与同一题库 `golden_qa_v1.json` 上累计完成 **129 题真机实测（129/129 通过、407/407 合法工具调用、0 编造、0 伪造引用）**；适配层原生兼容标准 OpenAI 协议（DeepSeek）、Google Gemini `extra_content.google.thought_signature` 透传、以及 Kimi k3 思考模型 `temperature=1` + `reasoning_content` 透传与 429 限流退避恢复。
+> 三家厂商在精确同一代码基线 `2be3011` 与同一题库 `cases/golden_qa_v1.json`（SHA-256: `cf0461f4...`，含 34 道正常审图题 + 9 道越界拒答题及全部标准预期结果）上累计完成 **129 题真机实测（129/129 通过、407/407 合法工具调用、0 编造、0 伪造引用）**；适配层原生兼容标准 OpenAI 协议（DeepSeek）、Google Gemini `extra_content.google.thought_signature` 透传、以及 Kimi k3 思考模型 `temperature=1` + `reasoning_content` 透传与 429 限流退避恢复。
 >
-> 完整脱敏评测日志与运行清单已公开归档于 [docs/benchmarks/live-3vendors-2be3011/](docs/benchmarks/live-3vendors-2be3011/compat_matrix.md)，评委可通过以下命令**零 token 消耗离线复验全部三厂商 129 题评分**：
+> - **完整脱敏日志与矩阵报告**：[docs/benchmarks/live-3vendors-2be3011/compat_matrix.md](docs/benchmarks/live-3vendors-2be3011/compat_matrix.md)（运行清单见 [run_manifest.json](docs/benchmarks/live-3vendors-2be3011/run_manifest.json)）。
+> - **单厂商复跑命令**（配置 `.env` 后可直接复现三家完整 43 题测试）：
+>   - DeepSeek：`python -m netsight.eval.run_provider --provider deepseek --providers providers.3vendors.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat/repro/providers/deepseek`
+>   - Google Gemini：`python -m netsight.eval.run_provider --provider gemini --providers providers.3vendors.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat/repro/providers/gemini`
+>   - 月之暗面 Kimi：`python -m netsight.eval.run_provider --provider moonshot --providers providers.3vendors.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat/repro/providers/moonshot`
+> - **零 token 消耗离线复验全部三厂商 129 题评分**：
 > ```powershell
 > $env:PYTHONPATH = "src"
 > python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/deepseek/per_question.jsonl --cases cases
@@ -118,11 +123,33 @@ Netsight-EDA/
 
 ---
 
-## 4. 快速开始
+## 4. 安装步骤与快速开始
 
-环境要求：**Python 3.10+**（核心引擎、Agent、评测台与 MCP Server 均采用 **Python 标准库零第三方依赖**），画布联动需本机运行 **嘉立创EDA 专业版客户端 V4.1.60+**。
+### 4.1 环境要求与安装步骤
 
-### 4.1 零配置离线自检与单元测试
+- **基础运行环境**：**Python 3.10+**。核心解析引擎、图谱、11 个审图工具、Agent 适配层、评测台与 MCP Server 均采用 **Python 标准库实现（零第三方依赖）**，无需联网安装额外 Python 依赖包。
+- **可选：实时画布联动环境**：如需使用 `netsight locate`、`ask --locate` 或 MCP `netsight_locate`，需本机安装并运行 **嘉立创EDA 专业版客户端 V4.1.60+**（实测基线 `V4.1.148`），并启用内置 CLI 桥接能力（支持自动探测安装路径，也可在 `.env` 指定 `LCEDA_BIN`）。
+
+```powershell
+# 第一步：克隆仓库并进入目录
+git clone https://github.com/wuzt202020-ux/netsight-eda.git
+cd netsight-eda
+
+# 第二步（二选一）：配置运行入口
+# 方式 A（推荐 · 零安装直跑，无需改动系统 Python 环境）：
+$env:PYTHONPATH = "src"
+python -m netsight info
+
+# 方式 B（标准可编辑安装，注册全局 `netsight` 与 `netsight-mcp` 命令）：
+pip install --no-build-isolation -e .
+netsight info
+
+# 第三步（可选 · 仅调用云端大模型问答/跑批时需要）：
+# 复制 .env.example 为本地 .env（已被 .gitignore 屏蔽），填入任意一家或多家厂商 Key
+Copy-Item .env.example .env
+```
+
+### 4.2 零配置离线自检与单元测试
 
 ```powershell
 $env:PYTHONPATH = "src"
@@ -144,7 +171,7 @@ python scripts/netlist_cross_check.py --cases cases
 python scripts/privacy_check.py
 ```
 
-### 4.2 原理图离线审图与画布联动定位
+### 4.3 原理图离线审图与画布联动定位
 
 ```powershell
 # 离线解析工程总览 + 确定性规则体检
@@ -157,7 +184,7 @@ python -m netsight tool cases/case02_multipage_mcu_sensor/project find_net --arg
 python -m netsight locate cases/case01_basic_power_led/project --tool list_floating --headless --screenshot outputs/case01_floating.png
 ```
 
-### 4.3 自然语言审图问答与多厂商评测矩阵
+### 4.4 自然语言审图问答与多厂商评测矩阵
 
 先复制 `.env.example` 为本地 `.env`（已被 `.gitignore` 忽略，绝不上传）并填入对应厂商 API Key（如 `DEEPSEEK_API_KEY`）：
 
@@ -175,7 +202,7 @@ python -m netsight.eval.compat_matrix --providers providers.3vendors.example.jso
 python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question outputs/compat/<run_id>/providers/deepseek/per_question.jsonl --cases cases
 ```
 
-### 4.4 作为 MCP Server 接入外部 AI 工具
+### 4.5 作为 MCP Server 接入外部 AI 工具
 
 支持标准 stdio JSON-RPC 2.0 换行协议，暴露 `netsight_inspect`、`netsight_tool`、`netsight_locate` 三个高层工具：
 
@@ -195,7 +222,30 @@ python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question ou
 
 ---
 
-## 5. 迭代路线图
+## 5. 三套可运行测试案例与预期结果（正常 + 异常场景）
+
+仓库 `cases/` 内置 **3 套真实脱敏 `.eprj3` 异构工程**及对应的官方 Protel2 网表基线、预期摘要与 43 题黄金题库（[cases/golden_qa_v1.json](cases/golden_qa_v1.json)，34 道正常审图题 + 9 道越界/异常拒答题）。运行 `python cases/run_all_cases.py` 可一键校验全部 3 案；各案详情与单独预期结果如下：
+
+| 案例目录与说明卡 | 工程形态与规模 | 核心运行命令 | 正常场景预期结果 | 异常 / 越界场景预期结果 |
+| --- | --- | --- | --- | --- |
+| [case01_basic_power_led](cases/case01_basic_power_led/README.md) | 单页 `P1` 5V→3.3V LDO + 双 LED + NE555（11 器件 / 8 网络 / 29 引脚） | `python -m netsight inspect cases/case01_basic_power_led/project --rules` | ① 官方网表 29/29 引脚 100% 等价；② `list_floating` 唯一命中 `U2.7 (DISCH)`；③ `U1` 第 2/4 脚 `VOUT` 同接 `3V3`；④ `rule_checks` 恰好 **1 项** `FLOATING_PIN`（0 误报） | 问不存在位号 `U99`、不存在网络 `SPI_MOSI` 或 `AMS1117-3.3` 最大输出电流时，明确拒答（`refused: true`），不编造连接或规格数值 |
+| [case02_multipage_mcu_sensor](cases/case02_multipage_mcu_sensor/README.md) | 三页 `Power / MCU / Sensor` MCU + EEPROM（14 器件 / 10 网络 / 44 引脚） | `python -m netsight inspect cases/case02_multipage_mcu_sensor/project --rules` | ① 官方网表 44/44 引脚 100% 等价；② `cross_page_nets` 精确输出 5 个跨页网络（`3V3/GND` 跨 3 页，`I2C_SDA/I2C_SCL/UART_RX` 跨 2 页）；③ `rule_checks` 恰好 **2 项** `SINGLE_PIN_NET` 互指 `UART_TX (U2.6, MCU)` ↔ `UART_TXD (J2.3, Sensor)` 拼写失配隐患 | 问不存在位号 `U5`、不存在网络 `CAN_H` 或 MCU 闪存容量/最大主频规格时，明确拒答，不将记忆数值当作工程事实 |
+| [case03_hierarchy_bus_audit](cases/case03_hierarchy_bus_audit/README.md) | 单页 `Main` 5V/3V3 混合电源域 + 比较器 + 原生总线 `DATA[0:3]`（17 器件 / 14 网络 + 总线 / 51 引脚） | `python -m netsight inspect cases/case03_hierarchy_bus_audit/project --rules` | ① 官方网表 51/51 引脚 100% 等价；② `find_net DATA[0:3]` 展开 4 路总线成员 `DATA0..DATA3`；③ `rule_checks` 恰好 **4 项**隐患（`U3.6` 悬空、`FAULT2` 单端、`U2` 5V 供电但 `I2C_SDA/SCL` 经 `R2/R3` 上拉至 `3V3` 电源域冲突×2），分压电阻 `R4` **0 误报** | 问不存在位号 `U99`、不存在总线 `ADDR[0:7]` 或 `AT24C02` 数据手册页写入周期时间时，明确拒答并建议查阅官方数据手册 |
+
+---
+
+## 6. 已知限制与适用边界
+
+为便于评审与社区用户准确评估适用范围，当前版本明确声明以下边界：
+
+1. **专注原理图语义审图，暂不含 PCB 布线/物理规则检查**：核心解析与审图工具聚焦 `.eprj3` / `.esch2` 原理图电气拓扑、跨页网络、总线、供电域与 BOM 属性，暂不涉及 PCB 走线阻抗、间距 DRC 或 3D 干涉审查。
+2. **确定性图谱不替代外部器件数据手册与电路仿真**：工程内未存储芯片内部电气极限（如结温、最大电流、页写入周期）或波形仿真结果；遇到此类问题时 Agent 严格执行越界拒答，提示工程师查阅对应器件官方数据手册或使用专业仿真工具。
+3. **画布实时高亮与截图依赖本地嘉立创 EDA 专业版**：离线解析、11 个只读工具、自然语言问答与多厂商评测可在无 EDA 客户端环境下独立运行；`locate` / `ask --locate` / MCP `netsight_locate` 需本机已启动嘉立创 EDA 专业版 V4.1.60+（前台可见窗口中可完整呈现红圈标记与区域特写缩放）。
+4. **云端模型速率限制与响应耗时差异**：大批量跑批（43 题约 120–150 次 API 请求）在部分厂商免费或低并发档位可能触发 HTTP 429 限流；适配层已内置 `Retry-After` 指数退避重试机制保障零失败收官，但平均延迟会受对应厂商网关与思考模型推理时长影响。
+
+---
+
+## 7. 迭代路线图
 
 - **Phase 0（已完成）**：双端环境打通（嘉立创 EDA `V4.1.148` + 原生 Python MCP/CLI）、选题定案、隐私门禁与 Git 开源仓库初始化。
 - **Phase 1（已完成）**：86 引脚真机校准 + `.eprj3` 离线解析器 + 确定性图谱引擎 + 11 个只读审图工具 + 3 套真实脱敏工程与官方网表 100% 等价验证。
