@@ -86,6 +86,7 @@ class ReviewAnswer:
     usage: dict[str, int] = field(default_factory=dict)
     bridge_result: dict[str, Any] | None = None
     error: str | None = None
+    retries_used: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -140,6 +141,48 @@ def _detect_refusal(answer: str) -> bool:
     return any(h in low for h in _REFUSAL_HINTS)
 
 
+def _build_assistant_tool_message(resp: Any, round_idx: int) -> tuple[dict[str, Any], list[str]]:
+    """构造多轮工具调用后的 assistant 回传消息，完整保留厂商扩展字段。
+
+    兼顾：
+    - Google Gemini 3.x OpenAI 兼容层所需的 `tool_calls[i].extra_content`（含 `thought_signature`）；
+    - Kimi k3 / DeepSeek 思考模型所需的 `reasoning_content`；
+    - 无 `raw_message` 时的标准 OpenAI Chat Completions 构造（如 Mock 测试）。
+    """
+    call_ids: list[str] = [tc.id or f"call_{round_idx}_{i}" for i, tc in enumerate(resp.tool_calls)]
+    raw_msg = getattr(resp, "raw_message", None)
+    if isinstance(raw_msg, dict) and isinstance(raw_msg.get("tool_calls"), list) and len(raw_msg["tool_calls"]) == len(resp.tool_calls):
+        assistant_msg = dict(raw_msg)
+        assistant_msg["role"] = "assistant"
+        normalized_tcs: list[dict[str, Any]] = []
+        for i, (raw_tc, tc) in enumerate(zip(raw_msg["tool_calls"], resp.tool_calls)):
+            tc_copy = dict(raw_tc) if isinstance(raw_tc, dict) else {}
+            tc_copy["id"] = call_ids[i]
+            tc_copy.setdefault("type", "function")
+            fn_raw = tc_copy.get("function")
+            fn_copy = dict(fn_raw) if isinstance(fn_raw, dict) else {}
+            fn_copy.setdefault("name", tc.name)
+            fn_copy.setdefault("arguments", tc.arguments_raw)
+            tc_copy["function"] = fn_copy
+            normalized_tcs.append(tc_copy)
+        assistant_msg["tool_calls"] = normalized_tcs
+        return assistant_msg, call_ids
+
+    assistant_msg = {
+        "role": "assistant",
+        "content": resp.content or "",
+        "tool_calls": [
+            {
+                "id": call_ids[i],
+                "type": "function",
+                "function": {"name": tc.name, "arguments": tc.arguments_raw},
+            }
+            for i, tc in enumerate(resp.tool_calls)
+        ],
+    }
+    return assistant_msg, call_ids
+
+
 class SchematicReviewAgent:
     """绑定单个原理图图谱与大模型适配器的可溯源审图智能体。"""
 
@@ -185,12 +228,14 @@ class SchematicReviewAgent:
         model_reported = self.adapter.config.model
         final_text = ""
         rounds = 0
+        retries_used = 0
         error_msg: str | None = None
 
         try:
             for r in range(1, self.max_rounds + 1):
                 rounds = r
                 resp = self.adapter.chat(messages, self.tool_schemas)
+                retries_used += int(getattr(resp, "retries_used", 0) or 0)
                 if resp.model_reported:
                     model_reported = resp.model_reported
                 for k in total_usage:
@@ -200,24 +245,13 @@ class SchematicReviewAgent:
                     final_text = resp.content.strip()
                     break
 
-                # 记录 assistant 工具调用消息
-                assistant_msg: dict[str, Any] = {
-                    "role": "assistant",
-                    "content": resp.content or "",
-                    "tool_calls": [
-                        {
-                            "id": tc.id or f"call_{r}_{i}",
-                            "type": "function",
-                            "function": {"name": tc.name, "arguments": tc.arguments_raw},
-                        }
-                        for i, tc in enumerate(resp.tool_calls)
-                    ],
-                }
+                # 记录 assistant 工具调用消息（保留 thought_signature / reasoning_content 等扩展字段）
+                assistant_msg, call_ids = _build_assistant_tool_message(resp, r)
                 messages.append(assistant_msg)
 
                 # 执行全部工具调用并回填工具结果
                 for i, tc in enumerate(resp.tool_calls):
-                    call_id = tc.id or f"call_{r}_{i}"
+                    call_id = call_ids[i]
                     try:
                         parsed_args = json.loads(tc.arguments_raw) if tc.arguments_raw.strip() else {}
                         if not isinstance(parsed_args, dict):
@@ -281,6 +315,7 @@ class SchematicReviewAgent:
             else:
                 # 到达最大轮次仍未收敛，做一次不带工具的最终总结收尾
                 resp = self.adapter.chat(messages, [])
+                retries_used += int(getattr(resp, "retries_used", 0) or 0)
                 final_text = resp.content.strip()
         except Exception as exc:
             error_msg = redact_secrets(str(exc))
@@ -326,4 +361,5 @@ class SchematicReviewAgent:
             usage=total_usage,
             bridge_result=bridge_result,
             error=error_msg,
+            retries_used=retries_used,
         )

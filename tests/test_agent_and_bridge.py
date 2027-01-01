@@ -3,19 +3,22 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from netsight.agent.chat_adapter import ChatResponse, ProviderConfig, ToolCallRequest, redact_secrets
+from netsight.agent.chat_adapter import ChatResponse, OpenAICompatAdapter, ProviderConfig, ToolCallRequest, redact_secrets
 from netsight.agent.reviewer import SchematicReviewAgent
 from netsight.bridge.eda_bridge import build_indicator_markers
+from netsight.eval.run_provider import provider_config_from_dict
 from netsight.graph import SchematicGraph
 from netsight.models import EvidenceRef
 from netsight.parser import parse_eprj3_project
@@ -101,11 +104,82 @@ class TestAgentAndBridge(unittest.TestCase):
 
     def test_redact_secrets(self) -> None:
         fake_key = "sk-" + "1234567890abcdef12345"
-        raw = f"Authorization: Bearer abcdef1234567890_secret and key {fake_key}"
+        fake_google = "AIza" + "SyAbCdEfGhIjKlMnOpQrStUvWxYz123456"
+        fake_aq = "AQ." + "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+        raw = (
+            f"Authorization: Bearer abcdef1234567890_secret key={fake_key} "
+            f"goog={fake_google} aq={fake_aq} url=https://example.com?key=secretvalue12345"
+        )
         cleaned = redact_secrets(raw)
         self.assertNotIn(fake_key, cleaned)
+        self.assertNotIn(fake_google, cleaned)
+        self.assertNotIn(fake_aq, cleaned)
+        self.assertNotIn("secretvalue12345", cleaned)
         self.assertNotIn("abcdef1234567890", cleaned)
         self.assertIn("<REDACTED", cleaned)
+
+    def test_agent_preserves_provider_extension_fields_on_tool_roundtrip(self) -> None:
+        raw_assistant = {
+            "role": "assistant",
+            "content": None,
+            "reasoning_content": "先检查全图悬空引脚",
+            "tool_calls": [
+                {
+                    "id": "call_sig_1",
+                    "type": "function",
+                    "function": {"name": "list_floating", "arguments": "{}"},
+                    "extra_content": {"google": {"thought_signature": "sig_demo_token"}},
+                }
+            ],
+        }
+        scripted = _ScriptedMockAdapter(
+            [
+                ChatResponse(
+                    content="",
+                    tool_calls=[ToolCallRequest(id="call_sig_1", name="list_floating", arguments_raw="{}")],
+                    model_reported="gemini-3.5-flash",
+                    raw_message=raw_assistant,
+                    retries_used=1,
+                ),
+                ChatResponse(
+                    content="唯一悬空引脚为 U2.7 (DISCH)。",
+                    tool_calls=[],
+                    model_reported="gemini-3.5-flash",
+                ),
+            ]
+        )
+        agent = SchematicReviewAgent(self.graph, scripted)
+        ans = agent.ask("有哪些悬空引脚？")
+        self.assertIsNone(ans.error)
+        self.assertEqual(ans.retries_used, 1)
+        # 第二轮请求应原样保留 reasoning_content 和 tool_calls[0].extra_content.google.thought_signature
+        second_round_msgs = scripted.seen_messages[1]
+        assistant_msg = second_round_msgs[2]
+        self.assertEqual(assistant_msg.get("reasoning_content"), "先检查全图悬空引脚")
+        self.assertEqual(
+            assistant_msg["tool_calls"][0]["extra_content"]["google"]["thought_signature"],
+            "sig_demo_token",
+        )
+        self.assertEqual(second_round_msgs[3]["tool_call_id"], "call_sig_1")
+
+    def test_provider_config_optional_temperature_and_fallback_env(self) -> None:
+        cfg = provider_config_from_dict(
+            {
+                "id": "gemini",
+                "vendor": "Google Gemini",
+                "model": "gemini-3.5-flash",
+                "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+                "api_key_env": "PRIMARY_MISSING_ENV,SECONDARY_PRESENT_ENV",
+                "temperature": None,
+                "max_tokens": 4096,
+            }
+        )
+        self.assertIsNone(cfg.temperature)
+        self.assertEqual(cfg.retries, 4)
+        with mock.patch.dict(os.environ, {"SECONDARY_PRESENT_ENV": "dummy-val-123"}, clear=False):
+            os.environ.pop("PRIMARY_MISSING_ENV", None)
+            ad = OpenAICompatAdapter(cfg)
+            self.assertEqual(ad._resolve_api_key(), "dummy-val-123")
 
     def test_build_indicator_markers_deduplicates_points(self) -> None:
         evs = [

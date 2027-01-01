@@ -22,6 +22,7 @@ def _load_provider(provider_id: str, providers_file: str | None) -> ProviderConf
         data = json.loads(p.read_text(encoding="utf-8"))
         for item in data.get("providers", []):
             if item.get("id") == provider_id:
+                raw_temp = item.get("temperature", 0.0)
                 return ProviderConfig(
                     id=item["id"],
                     vendor=item["vendor"],
@@ -30,8 +31,9 @@ def _load_provider(provider_id: str, providers_file: str | None) -> ProviderConf
                     api_key_env=item.get("api_key_env", ""),
                     adapter=item.get("adapter", "openai_compat"),
                     model_version=item.get("model_version", item["model"]),
-                    temperature=float(item.get("temperature", 0.0)),
+                    temperature=None if raw_temp is None else float(raw_temp),
                     max_tokens=int(item.get("max_tokens", 2048)),
+                    retries=int(item.get("retries", 4)),
                 )
         raise ValueError(f"在 {providers_file} 中未找到 provider id={provider_id}")
     if provider_id == "deepseek":

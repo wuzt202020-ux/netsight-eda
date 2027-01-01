@@ -74,6 +74,8 @@ def provider_config_from_dict(item: Mapping[str, Any]) -> ProviderConfig:
                 raise ValueError(f"providers 配置禁止内联密钥字段: {k}（请改用 api_key_env 环境变量名）")
         if low.startswith("sk-"):
             raise ValueError("providers 配置疑似包含明文密钥，已拒绝加载")
+    raw_temp = item.get("temperature", 0.0)
+    temp_val = None if raw_temp is None else float(raw_temp)
     return ProviderConfig(
         id=str(item.get("id") or "provider"),
         vendor=str(item.get("vendor") or item.get("id") or "Unknown"),
@@ -82,10 +84,10 @@ def provider_config_from_dict(item: Mapping[str, Any]) -> ProviderConfig:
         api_key_env=str(item.get("api_key_env") or ""),
         adapter=str(item.get("adapter") or "openai_compat"),
         model_version=str(item.get("model_version") or item.get("model") or ""),
-        temperature=float(item.get("temperature", 0.0)),
+        temperature=temp_val,
         max_tokens=int(item.get("max_tokens", 2048)),
         timeout_sec=float(item.get("timeout_sec", 120.0)),
-        retries=int(item.get("retries", 2)),
+        retries=int(item.get("retries", 4)),
     )
 
 
@@ -213,6 +215,7 @@ def run_provider_suite(
     total_tokens = 0
     total_tool_calls = 0
     valid_tool_calls = 0
+    retries_total = 0
     model_reported = ""
     errors: list[str] = []
 
@@ -233,6 +236,7 @@ def run_provider_suite(
             t0 = time.perf_counter()
             try:
                 ans = agent.ask(q.question)
+                retries_total += int(getattr(ans, "retries_used", 0) or 0)
                 latency_ms_fallback = int((time.perf_counter() - t0) * 1000)
                 record = {
                     "run_id": rid,
@@ -390,7 +394,7 @@ def run_provider_suite(
         "total_tokens": total_tokens,
         "tool_calls_total": total_tool_calls,
         "valid_tool_calls_total": valid_tool_calls,
-        "retries_total": 0,
+        "retries_total": retries_total,
         "golden_version": golden.version,
         "golden_sha256": golden.sha256,
         "scoring_spec_version": SCORING_SPEC_VERSION,

@@ -18,8 +18,11 @@ from typing import Any, Protocol
 
 _SECRET_PATTERNS = [
     re.compile(r"\bsk-[A-Za-z0-9_\-]{12,}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_\-]{20,}\b"),
+    re.compile(r"\bAQ\.[A-Za-z0-9._\-]{20,}\b"),
     re.compile(r"\bBearer\s+[A-Za-z0-9._\-]{12,}\b", re.IGNORECASE),
     re.compile(r"(api[_-]?key[\"']?\s*[:=]\s*[\"']?)([^\"'\s,}]{8,})", re.IGNORECASE),
+    re.compile(r"([?&]key=)([^&\s\"']{8,})", re.IGNORECASE),
 ]
 
 
@@ -27,8 +30,11 @@ def redact_secrets(text: str) -> str:
     """脱敏日志或错误消息中的潜在密钥与 Authorization 头，避免泄露。"""
     out = str(text)
     out = _SECRET_PATTERNS[0].sub("<REDACTED_KEY>", out)
-    out = _SECRET_PATTERNS[1].sub("Bearer <REDACTED_TOKEN>", out)
-    out = _SECRET_PATTERNS[2].sub(r"\1<REDACTED>", out)
+    out = _SECRET_PATTERNS[1].sub("<REDACTED_KEY>", out)
+    out = _SECRET_PATTERNS[2].sub("<REDACTED_KEY>", out)
+    out = _SECRET_PATTERNS[3].sub("Bearer <REDACTED_TOKEN>", out)
+    out = _SECRET_PATTERNS[4].sub(r"\1<REDACTED>", out)
+    out = _SECRET_PATTERNS[5].sub(r"\1<REDACTED>", out)
     return out
 
 
@@ -64,10 +70,10 @@ class ProviderConfig:
     api_key_env: str
     adapter: str = "openai_compat"
     model_version: str = ""
-    temperature: float = 0.0
+    temperature: float | None = 0.0
     max_tokens: int = 2048
     timeout_sec: float = 120.0
-    retries: int = 2
+    retries: int = 4
 
     @classmethod
     def deepseek_default(cls) -> "ProviderConfig":
@@ -96,6 +102,7 @@ class ChatResponse:
     model_reported: str = ""
     usage: dict[str, int] = field(default_factory=dict)
     raw_message: dict[str, Any] = field(default_factory=dict)
+    retries_used: int = 0
 
 
 class ChatAdapter(Protocol):
@@ -119,13 +126,32 @@ class OpenAICompatAdapter:
     def _resolve_api_key(self) -> str:
         if not self.config.api_key_env:
             return "local-no-key"
-        key = os.environ.get(self.config.api_key_env, "").strip()
-        if not key:
-            raise RuntimeError(
-                f"缺少厂商 {self.config.vendor} 的环境变量 {self.config.api_key_env}，"
-                f"请在本地 `.env` 或系统环境变量中配置后重试。"
-            )
-        return key
+        candidates = [
+            name.strip()
+            for name in re.split(r"[,|]", self.config.api_key_env)
+            if name.strip()
+        ]
+        for env_name in candidates:
+            key = os.environ.get(env_name, "").strip()
+            if key:
+                return key
+        raise RuntimeError(
+            f"缺少厂商 {self.config.vendor} 的环境变量 {self.config.api_key_env}，"
+            f"请在本地 `.env` 或系统环境变量中配置后重试。"
+        )
+
+    @staticmethod
+    def _retry_wait_seconds(code: int, attempt: int, headers: Any = None) -> float:
+        base = (4.0 if code == 429 else 2.0) * (2**attempt)
+        retry_after = 0.0
+        if headers is not None:
+            raw_ra = headers.get("Retry-After") or headers.get("retry-after")
+            if raw_ra:
+                try:
+                    retry_after = float(str(raw_ra).strip())
+                except ValueError:
+                    retry_after = 0.0
+        return min(max(base, retry_after), 65.0)
 
     def chat(
         self,
@@ -137,9 +163,10 @@ class OpenAICompatAdapter:
         payload: dict[str, Any] = {
             "model": self.config.model,
             "messages": messages,
-            "temperature": self.config.temperature,
             "max_tokens": self.config.max_tokens,
         }
+        if self.config.temperature is not None:
+            payload["temperature"] = self.config.temperature
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
@@ -182,6 +209,7 @@ class OpenAICompatAdapter:
                     model_reported=str(data.get("model") or self.config.model),
                     usage=usage,
                     raw_message=msg,
+                    retries_used=attempt,
                 )
             except urllib.error.HTTPError as exc:
                 err_body = ""
@@ -193,13 +221,13 @@ class OpenAICompatAdapter:
                     redact_secrets(f"HTTP {exc.code} 调用 {self.config.vendor} 失败: {err_body}")
                 )
                 if exc.code in (429, 500, 502, 503, 504) and attempt < self.config.retries:
-                    time.sleep(2 * (3**attempt))
+                    time.sleep(self._retry_wait_seconds(exc.code, attempt, getattr(exc, "headers", None)))
                     continue
                 raise last_err from None
             except Exception as exc:
                 last_err = RuntimeError(redact_secrets(f"调用 {self.config.vendor} 异常: {exc}"))
                 if attempt < self.config.retries:
-                    time.sleep(2 * (3**attempt))
+                    time.sleep(self._retry_wait_seconds(500, attempt))
                     continue
                 raise last_err from None
 

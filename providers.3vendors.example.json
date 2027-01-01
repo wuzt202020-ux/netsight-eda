@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "notes": {
+    "security": "本文件仅保存 api_key_env（环境变量名），不含任何明文密钥；真实 Key 仅放本地 .env（已被 .gitignore 屏蔽）或系统环境变量。",
+    "usage": "python -m netsight.eval.compat_matrix --providers providers.3vendors.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat",
+    "vendors": [
+      "DeepSeek (deepseek-chat)",
+      "Google Gemini AI Studio (gemini-3.5-flash)",
+      "月之暗面 Kimi (kimi-k3.2-flash)"
+    ]
+  },
+  "providers": [
+    {
+      "id": "deepseek",
+      "vendor": "DeepSeek",
+      "model": "deepseek-chat",
+      "model_version": "deepseek-chat",
+      "adapter": "openai_compat",
+      "base_url": "https://api.deepseek.com/v1",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 2048
+    },
+    {
+      "id": "gemini",
+      "vendor": "Google Gemini",
+      "model": "gemini-3.5-flash",
+      "model_version": "gemini-3.5-flash",
+      "adapter": "openai_compat",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "api_key_env": "GEMINI_API_KEY,GEMINI_AI_STUDIO",
+      "temperature": 0.0,
+      "max_tokens": 4096
+    },
+    {
+      "id": "moonshot",
+      "vendor": "月之暗面 Kimi",
+      "model": "kimi-k3.2-flash",
+      "model_version": "kimi-k3.2-flash",
+      "adapter": "openai_compat",
+      "base_url": "https://api.moonshot.cn/v1",
+      "api_key_env": "MOONSHOT_API_KEY",
+      "temperature": 1.0,
+      "max_tokens": 4096
+    }
+  ]
+}

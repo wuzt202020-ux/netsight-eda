@@ -6,9 +6,10 @@
     "single_vendor_check": "首次接入某厂商可先用 run_provider 单独跑 1 家：python -m netsight.eval.run_provider --provider deepseek --providers providers.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat/<run_id>/providers/deepseek",
     "notes_on_providers": [
       "DeepSeek：首发主验证厂商，OpenAI 兼容端点 https://api.deepseek.com/v1，默认模型 deepseek-chat。",
+      "Google Gemini AI Studio：OpenAI 兼容端点 https://generativelanguage.googleapis.com/v1beta/openai，示例模型 gemini-3.5-flash；适配层自动透传多轮 tool_calls 中的 extra_content（thought_signature）。",
+      "月之暗面 Kimi / Moonshot：https://api.moonshot.cn/v1，示例模型 kimi-k3.2-flash（Kimi k3 系列思考模型要求 temperature=1，适配层自动透传 reasoning_content）。",
       "阿里云通义千问 DashScope：OpenAI 兼容模式端点 https://dashscope.aliyuncs.com/compatible-mode/v1，示例模型 qwen-plus。",
       "智谱 BigModel：https://open.bigmodel.cn/api/paas/v4，示例模型 glm-4-plus（也可改为 glm-4.5-air 等账号可用模型）。",
-      "月之暗面 Kimi / Moonshot：https://api.moonshot.cn/v1，示例模型 moonshot-v1-8k（也可改为 kimi-k2-0711-preview 等账号可用模型）。",
       "硅基流动 SiliconFlow：OpenAI 兼容聚合端点 https://api.siliconflow.cn/v1，示例模型 Qwen/Qwen2.5-72B-Instruct。",
       "本地开源模型 Ollama：http://127.0.0.1:11434/v1，示例模型 qwen2.5:14b（先执行 ollama serve 与 ollama pull qwen2.5:14b）；本地 Ollama 不校验 Key，在 .env 中给 OLLAMA_API_KEY 填任意非空占位值即可（如 ollama）。"
     ],
@@ -25,6 +26,28 @@
       "api_key_env": "DEEPSEEK_API_KEY",
       "temperature": 0.0,
       "max_tokens": 2048
+    },
+    {
+      "id": "gemini",
+      "vendor": "Google Gemini",
+      "model": "gemini-3.5-flash",
+      "model_version": "gemini-3.5-flash",
+      "adapter": "openai_compat",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "api_key_env": "GEMINI_API_KEY,GEMINI_AI_STUDIO",
+      "temperature": 0.0,
+      "max_tokens": 4096
+    },
+    {
+      "id": "moonshot",
+      "vendor": "月之暗面 Kimi",
+      "model": "kimi-k3.2-flash",
+      "model_version": "kimi-k3.2-flash",
+      "adapter": "openai_compat",
+      "base_url": "https://api.moonshot.cn/v1",
+      "api_key_env": "MOONSHOT_API_KEY",
+      "temperature": 1.0,
+      "max_tokens": 4096
     },
     {
       "id": "qwen",
@@ -45,17 +68,6 @@
       "adapter": "openai_compat",
       "base_url": "https://open.bigmodel.cn/api/paas/v4",
       "api_key_env": "ZHIPU_API_KEY",
-      "temperature": 0.0,
-      "max_tokens": 2048
-    },
-    {
-      "id": "moonshot",
-      "vendor": "月之暗面 Kimi",
-      "model": "moonshot-v1-8k",
-      "model_version": "moonshot-v1-8k",
-      "adapter": "openai_compat",
-      "base_url": "https://api.moonshot.cn/v1",
-      "api_key_env": "MOONSHOT_API_KEY",
       "temperature": 0.0,
       "max_tokens": 2048
     },
