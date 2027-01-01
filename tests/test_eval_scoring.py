@@ -617,6 +617,33 @@ class TestEvalModule(unittest.TestCase):
                 continue
             self.assertEqual(_scan_text(txt), [], str(f))
 
+    # ------------------------------------------------------------------
+    # 14) 多厂商模板安全加载 + 三案一键复现脚本回归
+    # ------------------------------------------------------------------
+    def test_multivendor_template_and_run_all_cases(self) -> None:
+        multi = REPO_ROOT / "providers.multi_vendor.example.json"
+        self.assertTrue(multi.is_file())
+        cfgs = rp_mod.load_provider_configs(multi)
+        self.assertGreaterEqual(len(cfgs), 5)
+        self.assertIn("deepseek", [c.id for c in cfgs])
+
+        script = REPO_ROOT / "cases" / "run_all_cases.py"
+        self.assertTrue(script.is_file())
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(SRC_DIR) + os.pathsep + env.get("PYTHONPATH", "")
+        env["PYTHONIOENCODING"] = "utf-8"
+        proc = subprocess.run(
+            [sys.executable, str(script), "--skip-mock"],
+            cwd=str(REPO_ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=60,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr[:400] + proc.stdout[-400:])
+        self.assertIn("ALL PASS", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

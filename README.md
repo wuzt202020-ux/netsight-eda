@@ -49,7 +49,7 @@
 | G3 | 审图问答正确率与防幻觉 | 薄 LLM 工具编排 + 强证据链与越界拒答护栏（`netsight.agent`）已完工；43 题 `--mock` 全链路 43/43 满分，待接入真实 DeepSeek API 跑批归档 | 🚧 引擎就绪，待真实 API 跑批 |
 | G4 | 嘉立创 EDA 画布联动溯源 | 在运行中的嘉立创EDA专业版（V4.1.60+，实测 V4.1.148）中自动切页、选中图元、打红圈指示标记、区域聚焦缩放并导出 PNG 截图；CLI `locate` 与 MCP `netsight_locate` 均已真机验证通过 | ✅ 已完成并真机验证 |
 | G5 | 多模型厂商兼容性评测台 | 已落地 `netsight.eval`（43 题确定性三维打分 + 多厂商矩阵 + 离线重打分），`--mock` 43/43 满分且多厂商矩阵校验通过；对外 MCP Server 与 Agent Skill 已完工 | ✅ 评测台与生态完工（待真实厂商数据入表） |
-| G6 | 一键复现与开源交付 | 3 套真实脱敏 `.eprj3` 异构工程（11/14/17 器件）+ 官方网表/DRC 基线 + 26 项自动化单测 + 隐私安全门禁已入库；待补真实跑批报告与演示视频 | 🚧 核心齐备，收尾打磨中 |
+| G6 | 一键复现与开源交付 | 3 套真实脱敏 `.eprj3` 异构工程（11/14/17 器件）+ 一键复现脚本（`cases/run_all_cases.py`）+ 三案说明卡片 + 27 项单测 + 隐私安全门禁已入库；待补真实跑批报告与演示视频 | 🚧 核心齐备，待真实跑批与录屏 |
 
 ---
 
@@ -60,13 +60,15 @@ Netsight-EDA/
 ├── README.md                 # 项目总览、验收表与快速上手
 ├── LICENSE                   # MIT 开源协议
 ├── pyproject.toml            # Python 包与命令行入口配置（Python >= 3.10，零外部依赖）
-├── .env.example              # 模型 API 环境变量模板（真实 .env 已被 .gitignore 隔离）
-├── providers.example.json    # 多模型厂商配置模板（仅写 api_key_env，禁止明文密钥）
+├── .env.example              # 多厂商 API 环境变量模板（真实 .env 已被 .gitignore 隔离）
+├── providers.example.json    # 单厂商（DeepSeek）评测配置示例
+├── providers.multi_vendor.example.json  # 6 厂商（DeepSeek/通义/智谱/Kimi/硅基流动/Ollama）多模型兼容配置模板
 ├── docs/
 │   ├── architecture.md               # 系统架构与核心数据契约
 │   ├── eprj3_format_calibration.md   # V4.1.148 真机格式校准规范（CAL-01~10）
 │   ├── eval_scoring_spec.md          # 43 题三维确定性打分与多厂商兼容矩阵细则
-│   └── netlist_cross_check.md        # CAL-07 官方 Protel2 网表 100% 等价核对报告
+│   ├── netlist_cross_check.md        # CAL-07 官方 Protel2 网表 100% 等价核对报告
+│   └── demo_video_script.md          # 3 分 40 秒参赛演示视频分镜脚本
 ├── skills/
 │   └── netsight-eda-schematic-review/
 │       └── SKILL.md                  # 可直接挂载给 AI 助手的中文审图 Skill
@@ -85,11 +87,12 @@ Netsight-EDA/
 │   ├── eval/                 # Golden Q&A 评分器、单厂商跑批、多厂商兼容矩阵与离线重打分
 │   └── mcp/                  # 零依赖 stdio JSON-RPC 2.0 MCP Server
 ├── cases/
+│   ├── run_all_cases.py              # 评委友好一键复现总控脚本（5 项全自动检查 + 脱敏报告导出）
 │   ├── golden_qa_v1.json             # 43 题黄金题库（34 可答 + 9 越界拒答，74 条标准工具调用）
-│   ├── case01_basic_power_led/       # 单页 5V→3.3V LDO + 双 LED + NE555（含悬空脚 U2.7）
-│   ├── case02_multipage_mcu_sensor/  # 3 页 MCU + EEPROM（跨页网络 + UART_TX/TXD 拼写隐患）
-│   └── case03_hierarchy_bus_audit/   # 混合电源域 + 比较器 + 原生总线 DATA[0:3]（4 项种子缺陷）
-└── tests/                    # 26 项自动化单元测试、真机案例回归与协议测试
+│   ├── case01_basic_power_led/       # 单页 5V→3.3V LDO + 双 LED + NE555（含 README 与悬空脚 U2.7）
+│   ├── case02_multipage_mcu_sensor/  # 3 页 MCU + EEPROM（含 README、跨页网络与 UART_TX/TXD 隐患）
+│   └── case03_hierarchy_bus_audit/   # 混合电源域 + 比较器 + 原生总线 DATA[0:3]（含 README 与 4 项隐患）
+└── tests/                    # 27 项自动化单元测试、真机案例回归与协议测试
 ```
 
 ---
@@ -103,17 +106,20 @@ Netsight-EDA/
 ```powershell
 $env:PYTHONPATH = "src"
 
-# 1. 查看模块状态与 11 个确定性审图工具
+# 1. 一键复现全部 3 套案例（解析核对 + 官方网表等价 + 规则 1/2/4 命中 + 高频工具 + 43 题 --mock）
+python cases/run_all_cases.py
+
+# 2. 查看模块状态与 11 个确定性审图工具
 python -m netsight info
 python -m netsight tools
 
-# 2. 运行全部 26 项自动化测试（含 74 条黄金工具调用、43 题评分与 MCP 协议测试）
+# 3. 运行全部 27 项自动化测试（含 74 条黄金工具调用、43 题评分、MCP 协议与一键复现回归）
 python -m unittest discover -s tests -v
 
-# 3. 复现 CAL-07 官方网表 100% 电气等价交叉核对
+# 4. 复现 CAL-07 官方网表 100% 电气等价交叉核对
 python scripts/netlist_cross_check.py --cases cases
 
-# 4. 运行隐私与密钥安全扫描门禁
+# 5. 运行隐私与密钥安全扫描门禁
 python scripts/privacy_check.py
 ```
 

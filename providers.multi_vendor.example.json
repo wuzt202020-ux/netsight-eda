@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "notes": {
+    "security": "本文件仅保存 api_key_env（环境变量名），严禁写入任何明文密钥；真实 Key 仅放本地 .env（已被 .gitignore 屏蔽）或系统环境变量。",
+    "usage": "复制为 providers.json，按需保留/删除 providers 数组条目（保留 2~3 家即可跑多厂商矩阵）：python -m netsight.eval.compat_matrix --providers providers.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat",
+    "single_vendor_check": "首次接入某厂商可先用 run_provider 单独跑 1 家：python -m netsight.eval.run_provider --provider deepseek --providers providers.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat/<run_id>/providers/deepseek",
+    "notes_on_providers": [
+      "DeepSeek：首发主验证厂商，OpenAI 兼容端点 https://api.deepseek.com/v1，默认模型 deepseek-chat。",
+      "阿里云通义千问 DashScope：OpenAI 兼容模式端点 https://dashscope.aliyuncs.com/compatible-mode/v1，示例模型 qwen-plus。",
+      "智谱 BigModel：https://open.bigmodel.cn/api/paas/v4，示例模型 glm-4-plus（也可改为 glm-4.5-air 等账号可用模型）。",
+      "月之暗面 Kimi / Moonshot：https://api.moonshot.cn/v1，示例模型 moonshot-v1-8k（也可改为 kimi-k2-0711-preview 等账号可用模型）。",
+      "硅基流动 SiliconFlow：OpenAI 兼容聚合端点 https://api.siliconflow.cn/v1，示例模型 Qwen/Qwen2.5-72B-Instruct。",
+      "本地开源模型 Ollama：http://127.0.0.1:11434/v1，示例模型 qwen2.5:14b（先执行 ollama serve 与 ollama pull qwen2.5:14b）；本地 Ollama 不校验 Key，在 .env 中给 OLLAMA_API_KEY 填任意非空占位值即可（如 ollama）。"
+    ],
+    "model_versions": "各厂商实际模型版本以调用响应返回的 model 字段为准，compat_matrix 会自动记录在 model_version_reported 字段，无需手填版本号。"
+  },
+  "providers": [
+    {
+      "id": "deepseek",
+      "vendor": "DeepSeek",
+      "model": "deepseek-chat",
+      "model_version": "deepseek-chat",
+      "adapter": "openai_compat",
+      "base_url": "https://api.deepseek.com/v1",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 2048
+    },
+    {
+      "id": "qwen",
+      "vendor": "阿里云通义千问",
+      "model": "qwen-plus",
+      "model_version": "qwen-plus",
+      "adapter": "openai_compat",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 2048
+    },
+    {
+      "id": "zhipu",
+      "vendor": "智谱 BigModel",
+      "model": "glm-4-plus",
+      "model_version": "glm-4-plus",
+      "adapter": "openai_compat",
+      "base_url": "https://open.bigmodel.cn/api/paas/v4",
+      "api_key_env": "ZHIPU_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 2048
+    },
+    {
+      "id": "moonshot",
+      "vendor": "月之暗面 Kimi",
+      "model": "moonshot-v1-8k",
+      "model_version": "moonshot-v1-8k",
+      "adapter": "openai_compat",
+      "base_url": "https://api.moonshot.cn/v1",
+      "api_key_env": "MOONSHOT_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 2048
+    },
+    {
+      "id": "siliconflow",
+      "vendor": "硅基流动 SiliconFlow",
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "model_version": "Qwen/Qwen2.5-72B-Instruct",
+      "adapter": "openai_compat",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "api_key_env": "SILICONFLOW_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 2048
+    },
+    {
+      "id": "ollama",
+      "vendor": "本地 Ollama",
+      "model": "qwen2.5:14b",
+      "model_version": "qwen2.5:14b",
+      "adapter": "openai_compat",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "api_key_env": "OLLAMA_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 2048
+    }
+  ]
+}
