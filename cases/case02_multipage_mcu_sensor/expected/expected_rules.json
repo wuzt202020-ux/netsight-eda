@@ -1,0 +1,94 @@
+{
+  "tool": "rule_checks",
+  "ok": true,
+  "summary": "确定性规则检查完成，共发现 2 项隐患：[SINGLE_PIN_NET] 单端孤立网络（疑似拼写不一致）；[SINGLE_PIN_NET] 单端孤立网络（疑似拼写不一致）",
+  "data": {
+    "finding_count": 2,
+    "findings": [
+      {
+        "rule_id": "SINGLE_PIN_NET",
+        "severity": "error",
+        "title": "单端孤立网络（疑似拼写不一致）",
+        "message": "网络 UART_TX 仅连接了 U2.6(PB1 (MISO/DO/AIN1/OC0B/OC1A/PCINT1)) 1 个引脚（图页 MCU）；⚠️ 检测到名称极近的另一单端网络 UART_TXD，高度疑似网络标签拼写不一致！",
+        "evidences": [
+          {
+            "sheet_uuid": "8e76e1ebd46bde63",
+            "sheet_name": "MCU",
+            "schematic_name": "Schematic1",
+            "primitive_id": "c7d3490dfc6e7926",
+            "designator": "U2",
+            "pin_number": "6",
+            "pin_name": "PB1 (MISO/DO/AIN1/OC0B/OC1A/PCINT1)",
+            "net_name": "UART_TX",
+            "x": 950.0,
+            "y": 905.0,
+            "kind": "pin"
+          }
+        ],
+        "metadata": {
+          "net": "UART_TX",
+          "pin": "U2.6",
+          "suspected_typo_matches": [
+            "UART_TXD"
+          ]
+        }
+      },
+      {
+        "rule_id": "SINGLE_PIN_NET",
+        "severity": "error",
+        "title": "单端孤立网络（疑似拼写不一致）",
+        "message": "网络 UART_TXD 仅连接了 J2.3(3) 1 个引脚（图页 Sensor）；⚠️ 检测到名称极近的另一单端网络 UART_TX，高度疑似网络标签拼写不一致！",
+        "evidences": [
+          {
+            "sheet_uuid": "3aad98cf08a225a6",
+            "sheet_name": "Sensor",
+            "schematic_name": "Schematic1",
+            "primitive_id": "baaf023789cabaf1",
+            "designator": "J2",
+            "pin_number": "3",
+            "pin_name": "3",
+            "net_name": "UART_TXD",
+            "x": 1700.0,
+            "y": 895.0,
+            "kind": "pin"
+          }
+        ],
+        "metadata": {
+          "net": "UART_TXD",
+          "pin": "J2.3",
+          "suspected_typo_matches": [
+            "UART_TX"
+          ]
+        }
+      }
+    ]
+  },
+  "evidences": [
+    {
+      "sheet_uuid": "8e76e1ebd46bde63",
+      "sheet_name": "MCU",
+      "schematic_name": "Schematic1",
+      "primitive_id": "c7d3490dfc6e7926",
+      "designator": "U2",
+      "pin_number": "6",
+      "pin_name": "PB1 (MISO/DO/AIN1/OC0B/OC1A/PCINT1)",
+      "net_name": "UART_TX",
+      "x": 950.0,
+      "y": 905.0,
+      "kind": "pin"
+    },
+    {
+      "sheet_uuid": "3aad98cf08a225a6",
+      "sheet_name": "Sensor",
+      "schematic_name": "Schematic1",
+      "primitive_id": "baaf023789cabaf1",
+      "designator": "J2",
+      "pin_number": "3",
+      "pin_name": "3",
+      "net_name": "UART_TXD",
+      "x": 1700.0,
+      "y": 895.0,
+      "kind": "pin"
+    }
+  ]
+}

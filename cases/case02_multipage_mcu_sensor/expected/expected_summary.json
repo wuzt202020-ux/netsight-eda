@@ -1,0 +1,45 @@
+{
+  "project_name": "case02_multipage_mcu_sensor",
+  "sheet_count": 3,
+  "sheets": [
+    "Power",
+    "MCU",
+    "Sensor"
+  ],
+  "component_count": 14,
+  "designators": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "D1",
+    "J1",
+    "J2",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "U1",
+    "U2",
+    "U3"
+  ],
+  "net_count": 10,
+  "nets": [
+    "3V3",
+    "5V",
+    "GND",
+    "I2C_SCL",
+    "I2C_SDA",
+    "NRST",
+    "PWR_LED",
+    "UART_RX",
+    "UART_TX",
+    "UART_TXD"
+  ],
+  "bus_count": 0,
+  "buses": [],
+  "floating_pin_count": 0,
+  "floating_pins": [],
+  "no_connect_pin_count": 0,
+  "unattached_label_count": 0
+}

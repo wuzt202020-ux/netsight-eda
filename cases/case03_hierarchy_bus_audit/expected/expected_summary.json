@@ -1,0 +1,54 @@
+{
+  "project_name": "case03_hierarchy_bus_audit",
+  "sheet_count": 1,
+  "sheets": [
+    "Main"
+  ],
+  "component_count": 17,
+  "designators": [
+    "C1",
+    "C2",
+    "D1",
+    "J1",
+    "J2",
+    "J3",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "U1",
+    "U2",
+    "U3"
+  ],
+  "net_count": 14,
+  "nets": [
+    "3V3",
+    "5V",
+    "DATA0",
+    "DATA1",
+    "DATA2",
+    "DATA3",
+    "DIV_MID",
+    "FAULT1_N",
+    "FAULT2",
+    "GND",
+    "I2C_SCL",
+    "I2C_SDA",
+    "PWR_LED",
+    "VREF"
+  ],
+  "bus_count": 1,
+  "buses": [
+    "DATA[0:3]"
+  ],
+  "floating_pin_count": 1,
+  "floating_pins": [
+    "U3.6"
+  ],
+  "no_connect_pin_count": 0,
+  "unattached_label_count": 0
+}

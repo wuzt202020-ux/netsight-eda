@@ -1,0 +1,40 @@
+{
+  "project_name": "case01_basic_power_led",
+  "sheet_count": 1,
+  "sheets": [
+    "P1"
+  ],
+  "component_count": 11,
+  "designators": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "D1",
+    "D2",
+    "J1",
+    "R1",
+    "R2",
+    "U1",
+    "U2"
+  ],
+  "net_count": 8,
+  "nets": [
+    "3V3",
+    "CTRL",
+    "GND",
+    "LED1_A",
+    "LED2_A",
+    "TMR",
+    "U2_OUT",
+    "VIN"
+  ],
+  "bus_count": 0,
+  "buses": [],
+  "floating_pin_count": 1,
+  "floating_pins": [
+    "U2.7"
+  ],
+  "no_connect_pin_count": 0,
+  "unattached_label_count": 0
+}

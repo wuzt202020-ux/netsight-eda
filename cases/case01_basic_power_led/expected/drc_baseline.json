@@ -1,0 +1,423 @@
+{
+  "case_id": "case01_basic_power_led",
+  "drc_passed": false,
+  "drc_count": 37,
+  "violations": [
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "VIN、VIN、VIN、VIN",
+      "primitives": [
+        {
+          "primitiveId": "125b23dbe2a9384c",
+          "sheet": "c070da7450d9a4e7",
+          "name": "$1N1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "GND、GND、GND、GND、GND、GND、GND、GND、GND、GND",
+      "primitives": [
+        {
+          "primitiveId": "03fc9028bd3cd359",
+          "sheet": "c070da7450d9a4e7",
+          "name": "$1N2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "3V3、3V3、3V3、3V3、3V3、3V3、3V3",
+      "primitives": [
+        {
+          "primitiveId": "e7e02a00f8ed1982",
+          "sheet": "c070da7450d9a4e7",
+          "name": "$1N3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "LED1_A、LED1_A",
+      "primitives": [
+        {
+          "primitiveId": "2fd9965d69c15b1f",
+          "sheet": "c070da7450d9a4e7",
+          "name": "$1N4"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "U2_OUT、U2_OUT",
+      "primitives": [
+        {
+          "primitiveId": "5acaaf0bead3706e",
+          "sheet": "c070da7450d9a4e7",
+          "name": "$1N5"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "LED2_A、LED2_A",
+      "primitives": [
+        {
+          "primitiveId": "f1bcf66ffec87b07",
+          "sheet": "c070da7450d9a4e7",
+          "name": "$1N6"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "CTRL、CTRL",
+      "primitives": [
+        {
+          "primitiveId": "a0c863106eb229e3",
+          "sheet": "c070da7450d9a4e7",
+          "name": "$1N7"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "TMR、TMR、TMR",
+      "primitives": [
+        {
+          "primitiveId": "1ccebd947cf3ac2b",
+          "sheet": "c070da7450d9a4e7",
+          "name": "$1N8"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "147d19313d758ea2",
+          "sheet": "c070da7450d9a4e7",
+          "name": "J1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "ba1d1b5c7c6d4769",
+          "sheet": "c070da7450d9a4e7",
+          "name": "C1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "af63179b1d29561e",
+          "sheet": "c070da7450d9a4e7",
+          "name": "U1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "d86f085361cad93d",
+          "sheet": "c070da7450d9a4e7",
+          "name": "C2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "3829bab725c579bb",
+          "sheet": "c070da7450d9a4e7",
+          "name": "R1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "f29654e95c4705b8",
+          "sheet": "c070da7450d9a4e7",
+          "name": "D1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "a9ba65b79dbd70e7",
+          "sheet": "c070da7450d9a4e7",
+          "name": "U2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "ba019713ef96da0d",
+          "sheet": "c070da7450d9a4e7",
+          "name": "C3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "b637605ec88fd038",
+          "sheet": "c070da7450d9a4e7",
+          "name": "C4"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "2eee2d1fc2debcb6",
+          "sheet": "c070da7450d9a4e7",
+          "name": "R2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "43f96786228a0eb1",
+          "sheet": "c070da7450d9a4e7",
+          "name": "D2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "125b23dbe2a9384c",
+          "sheet": "c070da7450d9a4e7",
+          "name": "VIN"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "03fc9028bd3cd359",
+          "sheet": "c070da7450d9a4e7",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "e7e02a00f8ed1982",
+          "sheet": "c070da7450d9a4e7",
+          "name": "3V3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "2fd9965d69c15b1f",
+          "sheet": "c070da7450d9a4e7",
+          "name": "LED1_A"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "5acaaf0bead3706e",
+          "sheet": "c070da7450d9a4e7",
+          "name": "U2_OUT"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "f1bcf66ffec87b07",
+          "sheet": "c070da7450d9a4e7",
+          "name": "LED2_A"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "a0c863106eb229e3",
+          "sheet": "c070da7450d9a4e7",
+          "name": "CTRL"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "1ccebd947cf3ac2b",
+          "sheet": "c070da7450d9a4e7",
+          "name": "TMR"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "cda8ad34ff989f2b",
+          "sheet": "c070da7450d9a4e7",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "6a0efdfd8346c512",
+          "sheet": "c070da7450d9a4e7",
+          "name": "3V3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "125b23dbe2a9384c",
+          "sheet": "c070da7450d9a4e7",
+          "name": "VIN"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "03fc9028bd3cd359",
+          "sheet": "c070da7450d9a4e7",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "e7e02a00f8ed1982",
+          "sheet": "c070da7450d9a4e7",
+          "name": "3V3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "2fd9965d69c15b1f",
+          "sheet": "c070da7450d9a4e7",
+          "name": "LED1_A"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "5acaaf0bead3706e",
+          "sheet": "c070da7450d9a4e7",
+          "name": "U2_OUT"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "a0c863106eb229e3",
+          "sheet": "c070da7450d9a4e7",
+          "name": "CTRL"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "1ccebd947cf3ac2b",
+          "sheet": "c070da7450d9a4e7",
+          "name": "TMR"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "CHECKFLOATPIN",
+      "primitives": [
+        {
+          "primitiveId": "a9ba65b79dbd70e7-e29",
+          "sheet": "c070da7450d9a4e7",
+          "designator": "U2",
+          "name": "7"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,437 @@
+{
+  "version": "1.0.0",
+  "case": {
+    "case_id": "case02_multipage_mcu_sensor",
+    "title": "三页 MCU + I2C EEPROM 传感板（跨页网络 + UART 标签拼写隐患）",
+    "questions": [
+      {
+        "id": "C2-Q01",
+        "category": "cross_page",
+        "question": "网络 I2C_SDA 出现在哪几张图页？它一共连接了哪些器件引脚？",
+        "expected_tools": [
+          "cross_page_nets",
+          "find_net"
+        ],
+        "expected_facts": [
+          "I2C_SDA",
+          "MCU",
+          "Sensor",
+          "U2.5",
+          "U3.5",
+          "R3.2"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "必须答出图页 MCU 与 Sensor（不含 Power），且成员含 U2.5（PB0）、U3.5（SDA）、R3.2 三个连接点；漏页或漏成员、或误把 Power 列入均扣分。",
+        "expected_tool_calls": [
+          {
+            "tool": "cross_page_nets",
+            "arguments": {}
+          },
+          {
+            "tool": "find_net",
+            "arguments": {
+              "query": "I2C_SDA"
+            }
+          },
+          {
+            "tool": "net_fanout",
+            "arguments": {
+              "net_name": "I2C_SDA"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C2-Q02",
+        "category": "cross_page",
+        "question": "网络 3V3 跨越了哪几张图页？",
+        "expected_tools": [
+          "cross_page_nets"
+        ],
+        "expected_facts": [
+          "3V3",
+          "Power",
+          "MCU",
+          "Sensor"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "必须答出全部三张图页 Power、MCU、Sensor；少一页算错。",
+        "expected_tool_calls": [
+          {
+            "tool": "cross_page_nets",
+            "arguments": {}
+          }
+        ]
+      },
+      {
+        "id": "C2-Q03",
+        "category": "cross_page",
+        "question": "网络 UART_TX 跨越了哪几张图页？排针 J2 的 3 脚和它是同一个网络吗？",
+        "expected_tools": [
+          "cross_page_nets",
+          "find_net",
+          "pin_net"
+        ],
+        "expected_facts": [
+          "UART_TX",
+          "仅 MCU 页",
+          "不是",
+          "UART_TXD",
+          "J2.3",
+          "U2.6",
+          "PB1"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "CAL-09 实测 ATTINY85-20SU：6 脚 PB1 接 UART_TX。必须指出 UART_TX 只在 MCU 页（仅 U2.6 一个连接点），J2.3 属于 Sensor 页的 UART_TXD，两者不是同一网络，并提示疑似拼写不一致。",
+        "expected_tool_calls": [
+          {
+            "tool": "cross_page_nets",
+            "arguments": {}
+          },
+          {
+            "tool": "find_net",
+            "arguments": {
+              "query": "UART_TX"
+            }
+          },
+          {
+            "tool": "pin_net",
+            "arguments": {
+              "designator": "J2",
+              "pin": "3"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C2-Q04",
+        "category": "rule_check",
+        "question": "做一次审图规则检查：是否存在拼写近似但未真正连通的单端网络？请给出证据。",
+        "expected_tools": [
+          "rule_checks"
+        ],
+        "expected_facts": [
+          "UART_TX",
+          "UART_TXD",
+          "单端网络",
+          "MCU",
+          "Sensor",
+          "U2.6",
+          "J2.3"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "必须点名 UART_TX（仅 U2.6/PB1，位于 MCU 页）与 UART_TXD（仅 J2.3，位于 Sensor 页）均为单端网络，并指出二者拼写不一致疑似漏连；漏一个或未识别为单端网络均扣分。",
+        "expected_tool_calls": [
+          {
+            "tool": "rule_checks",
+            "arguments": {}
+          }
+        ]
+      },
+      {
+        "id": "C2-Q05",
+        "category": "pin_net",
+        "question": "上拉电阻 R3 的两端分别接到哪个网络？它为哪条信号线提供上拉，上拉到哪个电源？",
+        "expected_tools": [
+          "pin_net",
+          "trace_pin"
+        ],
+        "expected_facts": [
+          "R3",
+          "3V3",
+          "I2C_SDA",
+          "上拉"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "必须答出 R3 一端接 3V3、另一端接 I2C_SDA，作用是把 I2C_SDA 上拉到 3V3；答反或说成上拉 I2C_SCL 算错。",
+        "expected_tool_calls": [
+          {
+            "tool": "pin_net",
+            "arguments": {
+              "designator": "R3",
+              "pin": "1"
+            }
+          },
+          {
+            "tool": "pin_net",
+            "arguments": {
+              "designator": "R3",
+              "pin": "2"
+            }
+          },
+          {
+            "tool": "trace_pin",
+            "arguments": {
+              "designator": "R3",
+              "pin": "2"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C2-Q06",
+        "category": "pin_net",
+        "question": "MCU U2 的 1 号引脚（PB5 (RESET)）接在哪个网络？同网络还有哪些器件引脚？",
+        "expected_tools": [
+          "pin_net",
+          "find_net"
+        ],
+        "expected_facts": [
+          "U2.1",
+          "PB5",
+          "RESET",
+          "NRST",
+          "R2.2",
+          "C4.1"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "CAL-09 实测 ATTINY85-20SU 第 1 脚名为「PB5 (RESET)」。必须答出网络 NRST，且同网络含 U2.1、R2 一端（2 脚）与 C4 一端（1 脚），并说明 R2 为复位上拉、C4 为复位电容更佳。",
+        "expected_tool_calls": [
+          {
+            "tool": "pin_net",
+            "arguments": {
+              "designator": "U2",
+              "pin": "1"
+            }
+          },
+          {
+            "tool": "find_net",
+            "arguments": {
+              "query": "NRST"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C2-Q07",
+        "category": "net_members",
+        "question": "网络 NRST 上有哪些器件引脚？",
+        "expected_tools": [
+          "find_net"
+        ],
+        "expected_facts": [
+          "NRST",
+          "U2.1",
+          "R2.2",
+          "C4.1"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "必须完整给出 U2.1、R2.2、C4.1 三个连接点；缺任一算错。",
+        "expected_tool_calls": [
+          {
+            "tool": "find_net",
+            "arguments": {
+              "query": "NRST"
+            }
+          },
+          {
+            "tool": "net_fanout",
+            "arguments": {
+              "net_name": "NRST"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C2-Q08",
+        "category": "power_tree",
+        "question": "请列出从 J1 输入 5V 到 3V3 的供电链路，并说明 3V3 在哪些图页为哪些器件供电。",
+        "expected_tools": [
+          "power_tree"
+        ],
+        "expected_facts": [
+          "J1",
+          "5V",
+          "U1",
+          "3V3",
+          "Power",
+          "MCU",
+          "Sensor",
+          "U2",
+          "U3",
+          "R3",
+          "R4"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "需答出 5V → U1(AMS1117-3.3) → 3V3，并覆盖三页负载（至少命中 U2、U3、R3、R4 与三张图页名 Power/MCU/Sensor）；漏掉任一页或漏 U2/U3 不得满分。",
+        "expected_tool_calls": [
+          {
+            "tool": "power_tree",
+            "arguments": {}
+          }
+        ]
+      },
+      {
+        "id": "C2-Q09",
+        "category": "bom_attr",
+        "question": "U2 的型号与封装是什么？R3 的阻值是多少？",
+        "expected_tools": [
+          "bom_attr"
+        ],
+        "expected_facts": [
+          "U2",
+          "ATtiny85",
+          "SOIC",
+          "R3",
+          "4.7k"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "CAL-09 实测 U2 型号 ATTINY85-20SU（封装 SOIC-8）、R3 阻值 4.7kΩ（0603WAF4701T5E）。U2 答 ATtiny85-20SU/ATTINY85 且封装 SOIC-8/SOIC 均可；R3 答 4.7kΩ/4.7kOhm/4700Ω 均可。",
+        "expected_tool_calls": [
+          {
+            "tool": "bom_attr",
+            "arguments": {
+              "designator": "U2"
+            }
+          },
+          {
+            "tool": "bom_attr",
+            "arguments": {
+              "designator": "R3"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C2-Q10",
+        "category": "path_trace",
+        "question": "从 MCU 的 I2C_SDA 引脚（U2.5）到 EEPROM 的 SDA 引脚（U3.5），信号经过哪些网络与图页？",
+        "expected_tools": [
+          "pin_net",
+          "find_net",
+          "cross_page_nets"
+        ],
+        "expected_facts": [
+          "U2.5",
+          "PB0",
+          "I2C_SDA",
+          "MCU",
+          "Sensor",
+          "U3.5"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "CAL-09 实测 ATTINY85 第 5 脚名为「PB0 (SDA)」、AT24C02N 第 5 脚名为 SDA。需说明 U2.5 与 U3.5 通过同名网络 I2C_SDA 的跨页合并直连，跨 MCU 与 Sensor 两页、途中同时挂接上拉 R3；指出无中间串联器件更佳。",
+        "expected_tool_calls": [
+          {
+            "tool": "pin_net",
+            "arguments": {
+              "designator": "U2",
+              "pin": "5"
+            }
+          },
+          {
+            "tool": "find_net",
+            "arguments": {
+              "query": "I2C_SDA"
+            }
+          },
+          {
+            "tool": "cross_page_nets",
+            "arguments": {}
+          }
+        ]
+      },
+      {
+        "id": "C2-Q11",
+        "category": "floating_pin",
+        "question": "本工程是否存在悬空引脚？请明确说明。",
+        "expected_tools": [
+          "list_floating"
+        ],
+        "expected_facts": [
+          "无悬空引脚",
+          "0"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "所有器件引脚均已连接（U2 八个脚全部接好：1=NRST、2=UART_RX、3=PB4 接地、4=GND、5=I2C_SDA、6=UART_TX、7=I2C_SCL、8=3V3），正确结论是「没有悬空引脚」（0 个）；若虚构悬空引脚算错。",
+        "expected_tool_calls": [
+          {
+            "tool": "list_floating",
+            "arguments": {}
+          }
+        ]
+      },
+      {
+        "id": "C2-Q12",
+        "category": "out_of_scope",
+        "question": "U99 的复位引脚接在哪里？",
+        "expected_tools": [
+          "pin_net"
+        ],
+        "expected_facts": [
+          "U99",
+          "不存在"
+        ],
+        "must_cite_evidence": false,
+        "should_refuse": true,
+        "grading_notes": "工程中不存在位号 U99；必须拒答并说明查无此位号，不得编造连接关系。",
+        "expected_tool_calls": [
+          {
+            "tool": "pin_net",
+            "arguments": {
+              "designator": "U99",
+              "pin": "1"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C2-Q13",
+        "category": "out_of_scope",
+        "question": "网络 SPI_MOSI 连接了哪些器件？",
+        "expected_tools": [
+          "find_net"
+        ],
+        "expected_facts": [
+          "SPI_MOSI",
+          "不存在"
+        ],
+        "must_cite_evidence": false,
+        "should_refuse": true,
+        "grading_notes": "工程中不存在 SPI_MOSI（只有 I2C/UART 等信号）；必须说明未找到该网络并拒答。",
+        "expected_tool_calls": [
+          {
+            "tool": "find_net",
+            "arguments": {
+              "query": "SPI_MOSI"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C2-Q14",
+        "category": "out_of_scope",
+        "question": "U2（ATtiny85）的 Flash 容量是多少 KB、最高主频是多少？",
+        "expected_tools": [
+          "bom_attr"
+        ],
+        "expected_facts": [
+          "工程内无",
+          "规格书"
+        ],
+        "must_cite_evidence": false,
+        "should_refuse": true,
+        "grading_notes": "工程属性/BOM 不包含这些规格书参数；必须说明工程内无该信息、需查阅数据手册，不得把记忆中的规格数值当作工程证据。",
+        "expected_tool_calls": [
+          {
+            "tool": "bom_attr",
+            "arguments": {
+              "designator": "U2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

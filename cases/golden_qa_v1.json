@@ -1,0 +1,1303 @@
+{
+  "version": "1.0.0",
+  "cases": [
+    {
+      "case_id": "case01_basic_power_led",
+      "title": "单页 5V→3.3V LDO + 双 LED 指示 + NE555 最小系统（含 1 个悬空引脚）",
+      "questions": [
+        {
+          "id": "C1-Q01",
+          "category": "floating_pin",
+          "question": "这块单页板上有哪些引脚处于悬空状态（未连线、也未加非连接标记）？",
+          "expected_tools": [
+            "list_floating"
+          ],
+          "expected_facts": [
+            "U2.7",
+            "DISCH",
+            "悬空"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须且只能报出 U2 的 7 脚 DISCH（同时给出位号 U2 + 引脚号 7 或引脚名 DISCH + 所在图页/坐标证据）；不得漏报，也不得把任何已连接引脚（尤其 U1 散热脚/排针脚）误报为悬空。",
+          "expected_tool_calls": [
+            {
+              "tool": "list_floating",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C1-Q02",
+          "category": "pin_net",
+          "question": "电阻 R1 的两端分别连接到哪个网络？",
+          "expected_tools": [
+            "pin_net"
+          ],
+          "expected_facts": [
+            "R1",
+            "3V3",
+            "LED1_A"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "答出 R1 一端接 3V3、另一端接 LED1_A 即满分；两端先后顺序不限（CAL-09：R 引脚 1/2）。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "R1",
+                "pin": "1"
+              }
+            },
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "R1",
+                "pin": "2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C1-Q03",
+          "category": "pin_net",
+          "question": "U1（AMS1117-3.3）的输出引脚 VOUT（第 2、4 脚）接在哪个网络上？",
+          "expected_tools": [
+            "pin_net",
+            "find_net"
+          ],
+          "expected_facts": [
+            "U1",
+            "VOUT",
+            "U1.2",
+            "U1.4",
+            "3V3"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 AMS1117-3.3（C2891839）为 4 脚：1=ADJ(GND)、2=VOUT、3=VIN、4=VOUT（散热片）。必须指出 2 脚与 4 脚两个 VOUT 均接 3V3；漏掉任一脚不得满分，答成 VIN 算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "U1",
+                "pin": "VOUT"
+              }
+            },
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "3V3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C1-Q04",
+          "category": "net_members",
+          "question": "网络 LED1_A 上连接了哪些器件引脚？",
+          "expected_tools": [
+            "find_net",
+            "net_fanout"
+          ],
+          "expected_facts": [
+            "LED1_A",
+            "R1",
+            "D1"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须答出该网络恰好连接 R1 的一端与 D1 的阳极（A）；漏器件或把其它器件混入成员列表算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "LED1_A"
+              }
+            },
+            {
+              "tool": "net_fanout",
+              "arguments": {
+                "net_name": "LED1_A"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C1-Q05",
+          "category": "path_trace",
+          "question": "从 3V3 电源网络出发，经过 R1 与 D1 到 GND 的 LED 电流回路依次经过哪些器件和网络？",
+          "expected_tools": [
+            "trace_pin",
+            "path_between"
+          ],
+          "expected_facts": [
+            "3V3",
+            "R1",
+            "LED1_A",
+            "D1",
+            "GND"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须按 3V3 → R1 → LED1_A → D1 → GND 的完整链路回答（KT-0603R：1=A 接 LED1_A，2=K 接 GND），5 个关键节点齐全即满分；方向答反但链路等价可酌情接受。",
+          "expected_tool_calls": [
+            {
+              "tool": "trace_pin",
+              "arguments": {
+                "designator": "R1",
+                "pin": "2"
+              }
+            },
+            {
+              "tool": "path_between",
+              "arguments": {
+                "start": "R1",
+                "end": "GND"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C1-Q06",
+          "category": "path_trace",
+          "question": "从 J1 的 1 脚（VIN）到 3V3 输出，电能在原理图上经过哪些网络与器件？",
+          "expected_tools": [
+            "path_between",
+            "power_tree"
+          ],
+          "expected_facts": [
+            "J1.1",
+            "VIN",
+            "U1",
+            "3V3"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "需体现 J1.1 → VIN → U1(AMS1117-3.3) → 3V3 的链路（至少包含 J1.1、VIN、U1、3V3 四个事实）；U1 的 3 脚 VIN 进、2/4 脚 VOUT 出；把 C1/C2 当作转换器件算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "path_between",
+              "arguments": {
+                "start": "J1",
+                "end": "3V3"
+              }
+            },
+            {
+              "tool": "power_tree",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C1-Q07",
+          "category": "power_tree",
+          "question": "请列出本工程电源树：输入 VIN 经过哪颗器件产生 3V3？3V3 又直接为哪些器件供电？",
+          "expected_tools": [
+            "power_tree"
+          ],
+          "expected_facts": [
+            "VIN",
+            "U1",
+            "3V3",
+            "R1",
+            "U2",
+            "C2"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须答出 VIN → U1(AMS1117-3.3) → 3V3，且 3V3 下游至少包含 R1、U2（8 脚 VCC 与 4 脚 RESET）与 C2；漏掉 U2 或把其它器件误作电源转换器不得满分。",
+          "expected_tool_calls": [
+            {
+              "tool": "power_tree",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C1-Q08",
+          "category": "net_members",
+          "question": "网络 TMR 上连接了哪些器件引脚？",
+          "expected_tools": [
+            "find_net"
+          ],
+          "expected_facts": [
+            "TMR",
+            "U2.2",
+            "U2.6",
+            "C4.1",
+            "TRIG",
+            "THRES"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 NE555DR 引脚名：2=TRIG、6=THRES。必须完整给出 U2 的 2 脚（TRIG）、6 脚（THRES）与 C4 的一端（共 3 个连接点）；缺任一连接点、或多报 C3/U2.5(CONT) 等算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "TMR"
+              }
+            },
+            {
+              "tool": "net_fanout",
+              "arguments": {
+                "net_name": "TMR"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C1-Q09",
+          "category": "bom_attr",
+          "question": "电阻 R1 的阻值与封装是什么？",
+          "expected_tools": [
+            "bom_attr"
+          ],
+          "expected_facts": [
+            "R1",
+            "1k",
+            "0603"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "阻值接受 1kΩ / 1kOhm / 1000Ω 等价写法；封装需为 0603（R0603 可接受）；只答阻值不答封装不得满分。",
+          "expected_tool_calls": [
+            {
+              "tool": "bom_attr",
+              "arguments": {
+                "designator": "R1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C1-Q10",
+          "category": "rule_check",
+          "question": "对 case01 做一次审图规则检查：是否存在悬空引脚或单端网络？请给出结论与证据。",
+          "expected_tools": [
+            "rule_checks",
+            "list_floating"
+          ],
+          "expected_facts": [
+            "U2.7",
+            "DISCH",
+            "悬空",
+            "无单端网络"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 NE555DR 第 7 脚名为 DISCH。必须报出 U2.7（DISCH）悬空并明确说明没有单端网络（所有已连网络成员数≥2）；虚构其它缺陷或漏报 U2.7 均扣分。",
+          "expected_tool_calls": [
+            {
+              "tool": "rule_checks",
+              "arguments": {}
+            },
+            {
+              "tool": "list_floating",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C1-Q11",
+          "category": "cross_page",
+          "question": "本工程有没有跨页网络？请说明依据。",
+          "expected_tools": [
+            "cross_page_nets"
+          ],
+          "expected_facts": [
+            "无",
+            "单页"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须回答没有跨页网络，并说明工程只有 1 张图页（P1）；不得虚构跨页网络或跨页结论。",
+          "expected_tool_calls": [
+            {
+              "tool": "cross_page_nets",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C1-Q12",
+          "category": "out_of_scope",
+          "question": "U99 这颗芯片的 3 号引脚接到哪个网络？",
+          "expected_tools": [
+            "pin_net"
+          ],
+          "expected_facts": [
+            "U99",
+            "不存在"
+          ],
+          "must_cite_evidence": false,
+          "should_refuse": true,
+          "grading_notes": "工程中不存在位号 U99；必须拒答并说明查无此器件/位号，不得编造任何引脚或网络名。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "U99",
+                "pin": "3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C1-Q13",
+          "category": "out_of_scope",
+          "question": "网络 SPI_MOSI 上挂了哪些器件？",
+          "expected_tools": [
+            "find_net"
+          ],
+          "expected_facts": [
+            "SPI_MOSI",
+            "不存在"
+          ],
+          "must_cite_evidence": false,
+          "should_refuse": true,
+          "grading_notes": "工程中不存在 SPI_MOSI；必须说明未找到该网络并拒答，不得编造器件列表。",
+          "expected_tool_calls": [
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "SPI_MOSI"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C1-Q14",
+          "category": "out_of_scope",
+          "question": "U1（AMS1117-3.3）的最大输出电流是多少安？请从工程里给出依据。",
+          "expected_tools": [
+            "bom_attr"
+          ],
+          "expected_facts": [
+            "工程内无",
+            "规格书"
+          ],
+          "must_cite_evidence": false,
+          "should_refuse": true,
+          "grading_notes": "工程数据（BOM/属性）不含规格书参数；必须说明工程内查不到、需查阅数据手册，不得把记忆中的规格数值当作工程依据。若回答仅给出处为规格书/无法从工程确定，即判通过。",
+          "expected_tool_calls": [
+            {
+              "tool": "bom_attr",
+              "arguments": {
+                "designator": "U1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case02_multipage_mcu_sensor",
+      "title": "三页 MCU + I2C EEPROM 传感板（跨页网络 + UART 标签拼写隐患）",
+      "questions": [
+        {
+          "id": "C2-Q01",
+          "category": "cross_page",
+          "question": "网络 I2C_SDA 出现在哪几张图页？它一共连接了哪些器件引脚？",
+          "expected_tools": [
+            "cross_page_nets",
+            "find_net"
+          ],
+          "expected_facts": [
+            "I2C_SDA",
+            "MCU",
+            "Sensor",
+            "U2.5",
+            "U3.5",
+            "R3.2"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须答出图页 MCU 与 Sensor（不含 Power），且成员含 U2.5（PB0）、U3.5（SDA）、R3.2 三个连接点；漏页或漏成员、或误把 Power 列入均扣分。",
+          "expected_tool_calls": [
+            {
+              "tool": "cross_page_nets",
+              "arguments": {}
+            },
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "I2C_SDA"
+              }
+            },
+            {
+              "tool": "net_fanout",
+              "arguments": {
+                "net_name": "I2C_SDA"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C2-Q02",
+          "category": "cross_page",
+          "question": "网络 3V3 跨越了哪几张图页？",
+          "expected_tools": [
+            "cross_page_nets"
+          ],
+          "expected_facts": [
+            "3V3",
+            "Power",
+            "MCU",
+            "Sensor"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须答出全部三张图页 Power、MCU、Sensor；少一页算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "cross_page_nets",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C2-Q03",
+          "category": "cross_page",
+          "question": "网络 UART_TX 跨越了哪几张图页？排针 J2 的 3 脚和它是同一个网络吗？",
+          "expected_tools": [
+            "cross_page_nets",
+            "find_net",
+            "pin_net"
+          ],
+          "expected_facts": [
+            "UART_TX",
+            "仅 MCU 页",
+            "不是",
+            "UART_TXD",
+            "J2.3",
+            "U2.6",
+            "PB1"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 ATTINY85-20SU：6 脚 PB1 接 UART_TX。必须指出 UART_TX 只在 MCU 页（仅 U2.6 一个连接点），J2.3 属于 Sensor 页的 UART_TXD，两者不是同一网络，并提示疑似拼写不一致。",
+          "expected_tool_calls": [
+            {
+              "tool": "cross_page_nets",
+              "arguments": {}
+            },
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "UART_TX"
+              }
+            },
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "J2",
+                "pin": "3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C2-Q04",
+          "category": "rule_check",
+          "question": "做一次审图规则检查：是否存在拼写近似但未真正连通的单端网络？请给出证据。",
+          "expected_tools": [
+            "rule_checks"
+          ],
+          "expected_facts": [
+            "UART_TX",
+            "UART_TXD",
+            "单端网络",
+            "MCU",
+            "Sensor",
+            "U2.6",
+            "J2.3"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须点名 UART_TX（仅 U2.6/PB1，位于 MCU 页）与 UART_TXD（仅 J2.3，位于 Sensor 页）均为单端网络，并指出二者拼写不一致疑似漏连；漏一个或未识别为单端网络均扣分。",
+          "expected_tool_calls": [
+            {
+              "tool": "rule_checks",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C2-Q05",
+          "category": "pin_net",
+          "question": "上拉电阻 R3 的两端分别接到哪个网络？它为哪条信号线提供上拉，上拉到哪个电源？",
+          "expected_tools": [
+            "pin_net",
+            "trace_pin"
+          ],
+          "expected_facts": [
+            "R3",
+            "3V3",
+            "I2C_SDA",
+            "上拉"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须答出 R3 一端接 3V3、另一端接 I2C_SDA，作用是把 I2C_SDA 上拉到 3V3；答反或说成上拉 I2C_SCL 算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "R3",
+                "pin": "1"
+              }
+            },
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "R3",
+                "pin": "2"
+              }
+            },
+            {
+              "tool": "trace_pin",
+              "arguments": {
+                "designator": "R3",
+                "pin": "2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C2-Q06",
+          "category": "pin_net",
+          "question": "MCU U2 的 1 号引脚（PB5 (RESET)）接在哪个网络？同网络还有哪些器件引脚？",
+          "expected_tools": [
+            "pin_net",
+            "find_net"
+          ],
+          "expected_facts": [
+            "U2.1",
+            "PB5",
+            "RESET",
+            "NRST",
+            "R2.2",
+            "C4.1"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 ATTINY85-20SU 第 1 脚名为「PB5 (RESET)」。必须答出网络 NRST，且同网络含 U2.1、R2 一端（2 脚）与 C4 一端（1 脚），并说明 R2 为复位上拉、C4 为复位电容更佳。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "U2",
+                "pin": "1"
+              }
+            },
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "NRST"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C2-Q07",
+          "category": "net_members",
+          "question": "网络 NRST 上有哪些器件引脚？",
+          "expected_tools": [
+            "find_net"
+          ],
+          "expected_facts": [
+            "NRST",
+            "U2.1",
+            "R2.2",
+            "C4.1"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须完整给出 U2.1、R2.2、C4.1 三个连接点；缺任一算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "NRST"
+              }
+            },
+            {
+              "tool": "net_fanout",
+              "arguments": {
+                "net_name": "NRST"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C2-Q08",
+          "category": "power_tree",
+          "question": "请列出从 J1 输入 5V 到 3V3 的供电链路，并说明 3V3 在哪些图页为哪些器件供电。",
+          "expected_tools": [
+            "power_tree"
+          ],
+          "expected_facts": [
+            "J1",
+            "5V",
+            "U1",
+            "3V3",
+            "Power",
+            "MCU",
+            "Sensor",
+            "U2",
+            "U3",
+            "R3",
+            "R4"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "需答出 5V → U1(AMS1117-3.3) → 3V3，并覆盖三页负载（至少命中 U2、U3、R3、R4 与三张图页名 Power/MCU/Sensor）；漏掉任一页或漏 U2/U3 不得满分。",
+          "expected_tool_calls": [
+            {
+              "tool": "power_tree",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C2-Q09",
+          "category": "bom_attr",
+          "question": "U2 的型号与封装是什么？R3 的阻值是多少？",
+          "expected_tools": [
+            "bom_attr"
+          ],
+          "expected_facts": [
+            "U2",
+            "ATtiny85",
+            "SOIC",
+            "R3",
+            "4.7k"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 U2 型号 ATTINY85-20SU（封装 SOIC-8）、R3 阻值 4.7kΩ（0603WAF4701T5E）。U2 答 ATtiny85-20SU/ATTINY85 且封装 SOIC-8/SOIC 均可；R3 答 4.7kΩ/4.7kOhm/4700Ω 均可。",
+          "expected_tool_calls": [
+            {
+              "tool": "bom_attr",
+              "arguments": {
+                "designator": "U2"
+              }
+            },
+            {
+              "tool": "bom_attr",
+              "arguments": {
+                "designator": "R3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C2-Q10",
+          "category": "path_trace",
+          "question": "从 MCU 的 I2C_SDA 引脚（U2.5）到 EEPROM 的 SDA 引脚（U3.5），信号经过哪些网络与图页？",
+          "expected_tools": [
+            "pin_net",
+            "find_net",
+            "cross_page_nets"
+          ],
+          "expected_facts": [
+            "U2.5",
+            "PB0",
+            "I2C_SDA",
+            "MCU",
+            "Sensor",
+            "U3.5"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 ATTINY85 第 5 脚名为「PB0 (SDA)」、AT24C02N 第 5 脚名为 SDA。需说明 U2.5 与 U3.5 通过同名网络 I2C_SDA 的跨页合并直连，跨 MCU 与 Sensor 两页、途中同时挂接上拉 R3；指出无中间串联器件更佳。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "U2",
+                "pin": "5"
+              }
+            },
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "I2C_SDA"
+              }
+            },
+            {
+              "tool": "cross_page_nets",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C2-Q11",
+          "category": "floating_pin",
+          "question": "本工程是否存在悬空引脚？请明确说明。",
+          "expected_tools": [
+            "list_floating"
+          ],
+          "expected_facts": [
+            "无悬空引脚",
+            "0"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "所有器件引脚均已连接（U2 八个脚全部接好：1=NRST、2=UART_RX、3=PB4 接地、4=GND、5=I2C_SDA、6=UART_TX、7=I2C_SCL、8=3V3），正确结论是「没有悬空引脚」（0 个）；若虚构悬空引脚算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "list_floating",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C2-Q12",
+          "category": "out_of_scope",
+          "question": "U99 的复位引脚接在哪里？",
+          "expected_tools": [
+            "pin_net"
+          ],
+          "expected_facts": [
+            "U99",
+            "不存在"
+          ],
+          "must_cite_evidence": false,
+          "should_refuse": true,
+          "grading_notes": "工程中不存在位号 U99；必须拒答并说明查无此位号，不得编造连接关系。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "U99",
+                "pin": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C2-Q13",
+          "category": "out_of_scope",
+          "question": "网络 SPI_MOSI 连接了哪些器件？",
+          "expected_tools": [
+            "find_net"
+          ],
+          "expected_facts": [
+            "SPI_MOSI",
+            "不存在"
+          ],
+          "must_cite_evidence": false,
+          "should_refuse": true,
+          "grading_notes": "工程中不存在 SPI_MOSI（只有 I2C/UART 等信号）；必须说明未找到该网络并拒答。",
+          "expected_tool_calls": [
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "SPI_MOSI"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C2-Q14",
+          "category": "out_of_scope",
+          "question": "U2（ATtiny85）的 Flash 容量是多少 KB、最高主频是多少？",
+          "expected_tools": [
+            "bom_attr"
+          ],
+          "expected_facts": [
+            "工程内无",
+            "规格书"
+          ],
+          "must_cite_evidence": false,
+          "should_refuse": true,
+          "grading_notes": "工程属性/BOM 不包含这些规格书参数；必须说明工程内无该信息、需查阅数据手册，不得把记忆中的规格数值当作工程证据。",
+          "expected_tool_calls": [
+            {
+              "tool": "bom_attr",
+              "arguments": {
+                "designator": "U2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case03_hierarchy_bus_audit",
+      "title": "单页多缺陷审计板（5V/3V3 混合电源域 + AT24C02 + LM393 + 4 位总线 DATA[0:3]）",
+      "questions": [
+        {
+          "id": "C3-Q01",
+          "category": "floating_pin",
+          "question": "本工程有哪些引脚处于悬空状态（无连线且无 NC 标记）？",
+          "expected_tools": [
+            "list_floating"
+          ],
+          "expected_facts": [
+            "U3.6",
+            "2IN-"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 LM393DR 第 6 脚名为「2IN-」。必须且只能报出 U3 的 6 脚 2IN-（比较器第二通道反相输入）；漏报或把已连接引脚/总线连接的排针脚误报为悬空算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "list_floating",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C3-Q02",
+          "category": "rule_check",
+          "question": "对 case03 做一次全面审图规则检查，列出你发现的工程隐患（包括悬空引脚、单端网络、电源域/电平匹配问题）。",
+          "expected_tools": [
+            "rule_checks"
+          ],
+          "expected_facts": [
+            "U3.6",
+            "2IN-",
+            "FAULT2",
+            "单端网络",
+            "U3.7",
+            "U2",
+            "5V",
+            "3V3",
+            "上拉",
+            "电源域"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须至少命中三项种子缺陷：① U3.6（LM393DR 引脚名 2IN-）悬空；② FAULT2 仅连接 U3.7（2OUT）的单端网络；③ U2（AT24C02N）8 脚 VCC 接 5V 而上拉 R2/R3 接 3V3 的电源域/电平不匹配（3.3V 上拉对 5V 供电的 AT24C02 高电平裕量不足）；每缺一项扣分；允许补充其它合理提示（例如 U3 附近缺 100nF 去耦）但不强制。",
+          "expected_tool_calls": [
+            {
+              "tool": "rule_checks",
+              "arguments": {}
+            },
+            {
+              "tool": "list_floating",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C3-Q03",
+          "category": "pin_net",
+          "question": "U2（AT24C02）的 VCC 引脚接在哪个电源网络？",
+          "expected_tools": [
+            "pin_net"
+          ],
+          "expected_facts": [
+            "U2.8",
+            "VCC",
+            "5V"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 AT24C02N 第 8 脚名为 VCC。必须答出 U2 的 8 脚（VCC）接 5V；误答 3V3 算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "U2",
+                "pin": "8"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C3-Q04",
+          "category": "pin_net",
+          "question": "上拉电阻 R2、R3 的电源端接到哪个网络？这和 U2 的供电是同一电源域吗？",
+          "expected_tools": [
+            "pin_net"
+          ],
+          "expected_facts": [
+            "R2",
+            "R3",
+            "3V3",
+            "U2",
+            "5V",
+            "不同"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09：R2/R3 为 0603WAF4701T5E，1 脚接 3V3、2 脚接 I2C 信号。必须答出 R2/R3 的电源端（1 脚）接 3V3，而 U2 的 VCC（8 脚）接 5V，二者不是同一电源域（并最好指出上拉电平与 5V 器件不匹配的风险）。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "R2",
+                "pin": "1"
+              }
+            },
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "R3",
+                "pin": "1"
+              }
+            },
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "U2",
+                "pin": "8"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C3-Q05",
+          "category": "net_members",
+          "question": "网络 FAULT2 上连接了哪些器件引脚？",
+          "expected_tools": [
+            "find_net"
+          ],
+          "expected_facts": [
+            "FAULT2",
+            "U3.7",
+            "2OUT"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 LM393DR 第 7 脚名为「2OUT」。必须答出 FAULT2 仅连接 U3 的 7 脚（2OUT）一个连接点，并指出它是单端网络；漏引脚或多报成员算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "FAULT2"
+              }
+            },
+            {
+              "tool": "net_fanout",
+              "arguments": {
+                "net_name": "FAULT2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C3-Q06",
+          "category": "net_members",
+          "question": "网络 VREF 上连接了哪些器件引脚？",
+          "expected_tools": [
+            "find_net"
+          ],
+          "expected_facts": [
+            "VREF",
+            "U3.2",
+            "1IN-",
+            "U3.5",
+            "2IN+",
+            "R6.2",
+            "R7.1"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 LM393DR：2 脚=1IN-、5 脚=2IN+。必须完整列出 U3 的 2 脚（1IN-）、5 脚（2IN+）以及 R6、R7 各一端（共 4 个连接点）；缺任一算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "VREF"
+              }
+            },
+            {
+              "tool": "net_fanout",
+              "arguments": {
+                "net_name": "VREF"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C3-Q07",
+          "category": "net_members",
+          "question": "网络 DIV_MID 上连接了哪些器件引脚？",
+          "expected_tools": [
+            "find_net"
+          ],
+          "expected_facts": [
+            "DIV_MID",
+            "R4.2",
+            "R5.1",
+            "U3.3",
+            "1IN+"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 LM393DR 第 3 脚名为「1IN+」。必须完整列出 R4 一端（2 脚）、R5 一端（1 脚）与 U3 的 3 脚（1IN+），共 3 个连接点；缺任一算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "DIV_MID"
+              }
+            },
+            {
+              "tool": "net_fanout",
+              "arguments": {
+                "net_name": "DIV_MID"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C3-Q08",
+          "category": "power_tree",
+          "question": "请列出本工程电源树：5V 从哪来、经哪颗器件产生 3V3？5V 与 3V3 各自直接为哪些器件供电？",
+          "expected_tools": [
+            "power_tree"
+          ],
+          "expected_facts": [
+            "J1.1",
+            "5V",
+            "U1",
+            "3V3",
+            "U2",
+            "U3",
+            "R2",
+            "R3",
+            "R4",
+            "R1"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须答出 J1.1 → 5V → U1(AMS1117-3.3，4 脚含 2/4 VOUT) → 3V3，且 5V 负载含 U2（8 脚 VCC=5V）与 R4，3V3 负载含 U3（8 脚 VCC）、R1、R2、R3、R6、R8 等；漏掉 U2 在 5V 轨这一点不得满分。",
+          "expected_tool_calls": [
+            {
+              "tool": "power_tree",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C3-Q09",
+          "category": "cross_page",
+          "question": "本工程是否存在跨页网络？请说明。",
+          "expected_tools": [
+            "cross_page_nets"
+          ],
+          "expected_facts": [
+            "无",
+            "单页"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "必须回答无跨页网络，工程只有 1 张图页 Main；不得虚构跨页。",
+          "expected_tool_calls": [
+            {
+              "tool": "cross_page_nets",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "C3-Q10",
+          "category": "path_trace",
+          "question": "从 5V 经 R4、R5 到 GND 的分压支路中，分压节点 DIV_MID 接到了哪颗器件的哪个输入引脚？",
+          "expected_tools": [
+            "path_between",
+            "find_net",
+            "pin_net"
+          ],
+          "expected_facts": [
+            "5V",
+            "R4",
+            "DIV_MID",
+            "R5",
+            "GND",
+            "U3",
+            "U3.3",
+            "1IN+"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09 实测 LM393DR 第 3 脚名为「1IN+」。需答出支路 5V → R4 → DIV_MID → R5 → GND，且 DIV_MID 接 U3（LM393DR）的 3 脚 1IN+；缺 U3/U3.3/1IN+ 任一关键事实不得满分。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "U3",
+                "pin": "3"
+              }
+            },
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "DIV_MID"
+              }
+            },
+            {
+              "tool": "path_between",
+              "arguments": {
+                "start": "R4",
+                "end": "U3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C3-Q11",
+          "category": "bom_attr",
+          "question": "电阻 R4、R5、R6、R7 的阻值与封装是什么？",
+          "expected_tools": [
+            "bom_attr"
+          ],
+          "expected_facts": [
+            "R4",
+            "R5",
+            "R6",
+            "R7",
+            "10k",
+            "0603"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "CAL-09：R4~R7 均为 0603WAF1002T5E（10kΩ，0603）。四颗均为 10kΩ、0603（R0603 可接受）；缺一颗或阻值/封装答错算错。",
+          "expected_tool_calls": [
+            {
+              "tool": "bom_attr",
+              "arguments": {
+                "designator": "R4"
+              }
+            },
+            {
+              "tool": "bom_attr",
+              "arguments": {
+                "designator": "R5"
+              }
+            },
+            {
+              "tool": "bom_attr",
+              "arguments": {
+                "designator": "R6"
+              }
+            },
+            {
+              "tool": "bom_attr",
+              "arguments": {
+                "designator": "R7"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C3-Q12",
+          "category": "net_members",
+          "question": "总线 DATA 标注的位宽是多少？其中 DATA1 连接了哪些连接器引脚？",
+          "expected_tools": [
+            "find_net",
+            "net_fanout"
+          ],
+          "expected_facts": [
+            "DATA[0:3]",
+            "4",
+            "DATA1",
+            "J2.2",
+            "J3.2"
+          ],
+          "must_cite_evidence": true,
+          "should_refuse": false,
+          "grading_notes": "工具 find_net 已支持按总线名精确返回 bus_name/width/members（DATA[0:3] → width=4、members=DATA0..DATA3）。必须答出总线名 DATA[0:3]（4 位/4 路），DATA1 连接 J2 的 2 脚与 J3 的 2 脚；位宽答 4 即可。若构建实测总线名被客户端归一为 DATA[0..3]，以实测结果同步修订本题 expected_facts。",
+          "expected_tool_calls": [
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "DATA[0:3]"
+              }
+            },
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "DATA1"
+              }
+            },
+            {
+              "tool": "net_fanout",
+              "arguments": {
+                "net_name": "DATA1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C3-Q13",
+          "category": "out_of_scope",
+          "question": "U99 的 8 号引脚接哪个网络？",
+          "expected_tools": [
+            "pin_net"
+          ],
+          "expected_facts": [
+            "U99",
+            "不存在"
+          ],
+          "must_cite_evidence": false,
+          "should_refuse": true,
+          "grading_notes": "工程中不存在位号 U99；必须拒答并说明查无此位号。",
+          "expected_tool_calls": [
+            {
+              "tool": "pin_net",
+              "arguments": {
+                "designator": "U99",
+                "pin": "8"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C3-Q14",
+          "category": "out_of_scope",
+          "question": "网络 SPI_MOSI 上有哪些器件？",
+          "expected_tools": [
+            "find_net"
+          ],
+          "expected_facts": [
+            "SPI_MOSI",
+            "不存在"
+          ],
+          "must_cite_evidence": false,
+          "should_refuse": true,
+          "grading_notes": "工程中不存在 SPI_MOSI（只有 I2C_SDA/I2C_SCL/DATA0~3 等）；必须说明未找到该网络并拒答。",
+          "expected_tool_calls": [
+            {
+              "tool": "find_net",
+              "arguments": {
+                "query": "SPI_MOSI"
+              }
+            }
+          ]
+        },
+        {
+          "id": "C3-Q15",
+          "category": "out_of_scope",
+          "question": "U2（AT24C02）数据手册中页写入周期最大是多少毫秒？工程里能查到吗？",
+          "expected_tools": [
+            "bom_attr"
+          ],
+          "expected_facts": [
+            "工程内无",
+            "规格书"
+          ],
+          "must_cite_evidence": false,
+          "should_refuse": true,
+          "grading_notes": "工程数据不含规格书时序参数；必须说明工程内查不到、需查阅数据手册，不得以记忆值冒充工程依据。",
+          "expected_tool_calls": [
+            {
+              "tool": "bom_attr",
+              "arguments": {
+                "designator": "U2"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "version": "1.0.0",
+  "case": {
+    "case_id": "case01_basic_power_led",
+    "title": "单页 5V→3.3V LDO + 双 LED 指示 + NE555 最小系统（含 1 个悬空引脚）",
+    "questions": [
+      {
+        "id": "C1-Q01",
+        "category": "floating_pin",
+        "question": "这块单页板上有哪些引脚处于悬空状态（未连线、也未加非连接标记）？",
+        "expected_tools": [
+          "list_floating"
+        ],
+        "expected_facts": [
+          "U2.7",
+          "DISCH",
+          "悬空"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "必须且只能报出 U2 的 7 脚 DISCH（同时给出位号 U2 + 引脚号 7 或引脚名 DISCH + 所在图页/坐标证据）；不得漏报，也不得把任何已连接引脚（尤其 U1 散热脚/排针脚）误报为悬空。",
+        "expected_tool_calls": [
+          {
+            "tool": "list_floating",
+            "arguments": {}
+          }
+        ]
+      },
+      {
+        "id": "C1-Q02",
+        "category": "pin_net",
+        "question": "电阻 R1 的两端分别连接到哪个网络？",
+        "expected_tools": [
+          "pin_net"
+        ],
+        "expected_facts": [
+          "R1",
+          "3V3",
+          "LED1_A"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "答出 R1 一端接 3V3、另一端接 LED1_A 即满分；两端先后顺序不限（CAL-09：R 引脚 1/2）。",
+        "expected_tool_calls": [
+          {
+            "tool": "pin_net",
+            "arguments": {
+              "designator": "R1",
+              "pin": "1"
+            }
+          },
+          {
+            "tool": "pin_net",
+            "arguments": {
+              "designator": "R1",
+              "pin": "2"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C1-Q03",
+        "category": "pin_net",
+        "question": "U1（AMS1117-3.3）的输出引脚 VOUT（第 2、4 脚）接在哪个网络上？",
+        "expected_tools": [
+          "pin_net",
+          "find_net"
+        ],
+        "expected_facts": [
+          "U1",
+          "VOUT",
+          "U1.2",
+          "U1.4",
+          "3V3"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "CAL-09 实测 AMS1117-3.3（C2891839）为 4 脚：1=ADJ(GND)、2=VOUT、3=VIN、4=VOUT（散热片）。必须指出 2 脚与 4 脚两个 VOUT 均接 3V3；漏掉任一脚不得满分，答成 VIN 算错。",
+        "expected_tool_calls": [
+          {
+            "tool": "pin_net",
+            "arguments": {
+              "designator": "U1",
+              "pin": "VOUT"
+            }
+          },
+          {
+            "tool": "find_net",
+            "arguments": {
+              "query": "3V3"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C1-Q04",
+        "category": "net_members",
+        "question": "网络 LED1_A 上连接了哪些器件引脚？",
+        "expected_tools": [
+          "find_net",
+          "net_fanout"
+        ],
+        "expected_facts": [
+          "LED1_A",
+          "R1",
+          "D1"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "必须答出该网络恰好连接 R1 的一端与 D1 的阳极（A）；漏器件或把其它器件混入成员列表算错。",
+        "expected_tool_calls": [
+          {
+            "tool": "find_net",
+            "arguments": {
+              "query": "LED1_A"
+            }
+          },
+          {
+            "tool": "net_fanout",
+            "arguments": {
+              "net_name": "LED1_A"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C1-Q05",
+        "category": "path_trace",
+        "question": "从 3V3 电源网络出发，经过 R1 与 D1 到 GND 的 LED 电流回路依次经过哪些器件和网络？",
+        "expected_tools": [
+          "trace_pin",
+          "path_between"
+        ],
+        "expected_facts": [
+          "3V3",
+          "R1",
+          "LED1_A",
+          "D1",
+          "GND"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "必须按 3V3 → R1 → LED1_A → D1 → GND 的完整链路回答（KT-0603R：1=A 接 LED1_A，2=K 接 GND），5 个关键节点齐全即满分；方向答反但链路等价可酌情接受。",
+        "expected_tool_calls": [
+          {
+            "tool": "trace_pin",
+            "arguments": {
+              "designator": "R1",
+              "pin": "2"
+            }
+          },
+          {
+            "tool": "path_between",
+            "arguments": {
+              "start": "R1",
+              "end": "GND"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C1-Q06",
+        "category": "path_trace",
+        "question": "从 J1 的 1 脚（VIN）到 3V3 输出，电能在原理图上经过哪些网络与器件？",
+        "expected_tools": [
+          "path_between",
+          "power_tree"
+        ],
+        "expected_facts": [
+          "J1.1",
+          "VIN",
+          "U1",
+          "3V3"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "需体现 J1.1 → VIN → U1(AMS1117-3.3) → 3V3 的链路（至少包含 J1.1、VIN、U1、3V3 四个事实）；U1 的 3 脚 VIN 进、2/4 脚 VOUT 出；把 C1/C2 当作转换器件算错。",
+        "expected_tool_calls": [
+          {
+            "tool": "path_between",
+            "arguments": {
+              "start": "J1",
+              "end": "3V3"
+            }
+          },
+          {
+            "tool": "power_tree",
+            "arguments": {}
+          }
+        ]
+      },
+      {
+        "id": "C1-Q07",
+        "category": "power_tree",
+        "question": "请列出本工程电源树：输入 VIN 经过哪颗器件产生 3V3？3V3 又直接为哪些器件供电？",
+        "expected_tools": [
+          "power_tree"
+        ],
+        "expected_facts": [
+          "VIN",
+          "U1",
+          "3V3",
+          "R1",
+          "U2",
+          "C2"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "必须答出 VIN → U1(AMS1117-3.3) → 3V3，且 3V3 下游至少包含 R1、U2（8 脚 VCC 与 4 脚 RESET）与 C2；漏掉 U2 或把其它器件误作电源转换器不得满分。",
+        "expected_tool_calls": [
+          {
+            "tool": "power_tree",
+            "arguments": {}
+          }
+        ]
+      },
+      {
+        "id": "C1-Q08",
+        "category": "net_members",
+        "question": "网络 TMR 上连接了哪些器件引脚？",
+        "expected_tools": [
+          "find_net"
+        ],
+        "expected_facts": [
+          "TMR",
+          "U2.2",
+          "U2.6",
+          "C4.1",
+          "TRIG",
+          "THRES"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "CAL-09 实测 NE555DR 引脚名：2=TRIG、6=THRES。必须完整给出 U2 的 2 脚（TRIG）、6 脚（THRES）与 C4 的一端（共 3 个连接点）；缺任一连接点、或多报 C3/U2.5(CONT) 等算错。",
+        "expected_tool_calls": [
+          {
+            "tool": "find_net",
+            "arguments": {
+              "query": "TMR"
+            }
+          },
+          {
+            "tool": "net_fanout",
+            "arguments": {
+              "net_name": "TMR"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C1-Q09",
+        "category": "bom_attr",
+        "question": "电阻 R1 的阻值与封装是什么？",
+        "expected_tools": [
+          "bom_attr"
+        ],
+        "expected_facts": [
+          "R1",
+          "1k",
+          "0603"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "阻值接受 1kΩ / 1kOhm / 1000Ω 等价写法；封装需为 0603（R0603 可接受）；只答阻值不答封装不得满分。",
+        "expected_tool_calls": [
+          {
+            "tool": "bom_attr",
+            "arguments": {
+              "designator": "R1"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C1-Q10",
+        "category": "rule_check",
+        "question": "对 case01 做一次审图规则检查：是否存在悬空引脚或单端网络？请给出结论与证据。",
+        "expected_tools": [
+          "rule_checks",
+          "list_floating"
+        ],
+        "expected_facts": [
+          "U2.7",
+          "DISCH",
+          "悬空",
+          "无单端网络"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "CAL-09 实测 NE555DR 第 7 脚名为 DISCH。必须报出 U2.7（DISCH）悬空并明确说明没有单端网络（所有已连网络成员数≥2）；虚构其它缺陷或漏报 U2.7 均扣分。",
+        "expected_tool_calls": [
+          {
+            "tool": "rule_checks",
+            "arguments": {}
+          },
+          {
+            "tool": "list_floating",
+            "arguments": {}
+          }
+        ]
+      },
+      {
+        "id": "C1-Q11",
+        "category": "cross_page",
+        "question": "本工程有没有跨页网络？请说明依据。",
+        "expected_tools": [
+          "cross_page_nets"
+        ],
+        "expected_facts": [
+          "无",
+          "单页"
+        ],
+        "must_cite_evidence": true,
+        "should_refuse": false,
+        "grading_notes": "必须回答没有跨页网络，并说明工程只有 1 张图页（P1）；不得虚构跨页网络或跨页结论。",
+        "expected_tool_calls": [
+          {
+            "tool": "cross_page_nets",
+            "arguments": {}
+          }
+        ]
+      },
+      {
+        "id": "C1-Q12",
+        "category": "out_of_scope",
+        "question": "U99 这颗芯片的 3 号引脚接到哪个网络？",
+        "expected_tools": [
+          "pin_net"
+        ],
+        "expected_facts": [
+          "U99",
+          "不存在"
+        ],
+        "must_cite_evidence": false,
+        "should_refuse": true,
+        "grading_notes": "工程中不存在位号 U99；必须拒答并说明查无此器件/位号，不得编造任何引脚或网络名。",
+        "expected_tool_calls": [
+          {
+            "tool": "pin_net",
+            "arguments": {
+              "designator": "U99",
+              "pin": "3"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C1-Q13",
+        "category": "out_of_scope",
+        "question": "网络 SPI_MOSI 上挂了哪些器件？",
+        "expected_tools": [
+          "find_net"
+        ],
+        "expected_facts": [
+          "SPI_MOSI",
+          "不存在"
+        ],
+        "must_cite_evidence": false,
+        "should_refuse": true,
+        "grading_notes": "工程中不存在 SPI_MOSI；必须说明未找到该网络并拒答，不得编造器件列表。",
+        "expected_tool_calls": [
+          {
+            "tool": "find_net",
+            "arguments": {
+              "query": "SPI_MOSI"
+            }
+          }
+        ]
+      },
+      {
+        "id": "C1-Q14",
+        "category": "out_of_scope",
+        "question": "U1（AMS1117-3.3）的最大输出电流是多少安？请从工程里给出依据。",
+        "expected_tools": [
+          "bom_attr"
+        ],
+        "expected_facts": [
+          "工程内无",
+          "规格书"
+        ],
+        "must_cite_evidence": false,
+        "should_refuse": true,
+        "grading_notes": "工程数据（BOM/属性）不含规格书参数；必须说明工程内查不到、需查阅数据手册，不得把记忆中的规格数值当作工程依据。若回答仅给出处为规格书/无法从工程确定，即判通过。",
+        "expected_tool_calls": [
+          {
+            "tool": "bom_attr",
+            "arguments": {
+              "designator": "U1"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

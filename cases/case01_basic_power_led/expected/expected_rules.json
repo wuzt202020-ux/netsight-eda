@@ -1,0 +1,51 @@
+{
+  "tool": "rule_checks",
+  "ok": true,
+  "summary": "确定性规则检查完成，共发现 1 项隐患：[FLOATING_PIN] 未标记非连接的悬空引脚",
+  "data": {
+    "finding_count": 1,
+    "findings": [
+      {
+        "rule_id": "FLOATING_PIN",
+        "severity": "error",
+        "title": "未标记非连接的悬空引脚",
+        "message": "器件 U2 的引脚 7(DISCH) 位于图页 P1，既未连线也未设置 NO_CONNECT 属性。",
+        "evidences": [
+          {
+            "sheet_uuid": "c070da7450d9a4e7",
+            "sheet_name": "P1",
+            "schematic_name": "Schematic1",
+            "primitive_id": "a9ba65b79dbd70e7",
+            "designator": "U2",
+            "pin_number": "7",
+            "pin_name": "DISCH",
+            "net_name": "",
+            "x": 2490.0,
+            "y": 905.0,
+            "kind": "pin"
+          }
+        ],
+        "metadata": {
+          "designator": "U2",
+          "pin_number": "7",
+          "pin_name": "DISCH"
+        }
+      }
+    ]
+  },
+  "evidences": [
+    {
+      "sheet_uuid": "c070da7450d9a4e7",
+      "sheet_name": "P1",
+      "schematic_name": "Schematic1",
+      "primitive_id": "a9ba65b79dbd70e7",
+      "designator": "U2",
+      "pin_number": "7",
+      "pin_name": "DISCH",
+      "net_name": "",
+      "x": 2490.0,
+      "y": 905.0,
+      "kind": "pin"
+    }
+  ]
+}

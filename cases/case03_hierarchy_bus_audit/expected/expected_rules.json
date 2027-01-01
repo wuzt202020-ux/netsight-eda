@@ -1,0 +1,276 @@
+{
+  "tool": "rule_checks",
+  "ok": true,
+  "summary": "确定性规则检查完成，共发现 4 项隐患：[FLOATING_PIN] 未标记非连接的悬空引脚；[SINGLE_PIN_NET] 单端孤立网络；[POWER_DOMAIN_MISMATCH] 电源域交叉 / 上拉电平不匹配；[POWER_DOMAIN_MISMATCH] 电源域交叉 / 上拉电平不匹配",
+  "data": {
+    "finding_count": 4,
+    "findings": [
+      {
+        "rule_id": "FLOATING_PIN",
+        "severity": "error",
+        "title": "未标记非连接的悬空引脚",
+        "message": "器件 U3 的引脚 6(2IN-) 位于图页 Main，既未连线也未设置 NO_CONNECT 属性。",
+        "evidences": [
+          {
+            "sheet_uuid": "cd84c9bf947365fc",
+            "sheet_name": "Main",
+            "schematic_name": "Schematic1",
+            "primitive_id": "ce36a175e3d953fa",
+            "designator": "U3",
+            "pin_number": "6",
+            "pin_name": "2IN-",
+            "net_name": "",
+            "x": 3120.0,
+            "y": 895.0,
+            "kind": "pin"
+          }
+        ],
+        "metadata": {
+          "designator": "U3",
+          "pin_number": "6",
+          "pin_name": "2IN-"
+        }
+      },
+      {
+        "rule_id": "SINGLE_PIN_NET",
+        "severity": "warning",
+        "title": "单端孤立网络",
+        "message": "网络 FAULT2 仅连接了 U3.7(2OUT) 1 个引脚（图页 Main）",
+        "evidences": [
+          {
+            "sheet_uuid": "cd84c9bf947365fc",
+            "sheet_name": "Main",
+            "schematic_name": "Schematic1",
+            "primitive_id": "ce36a175e3d953fa",
+            "designator": "U3",
+            "pin_number": "7",
+            "pin_name": "2OUT",
+            "net_name": "FAULT2",
+            "x": 3120.0,
+            "y": 905.0,
+            "kind": "pin"
+          }
+        ],
+        "metadata": {
+          "net": "FAULT2",
+          "pin": "U3.7",
+          "suspected_typo_matches": []
+        }
+      },
+      {
+        "rule_id": "POWER_DOMAIN_MISMATCH",
+        "severity": "warning",
+        "title": "电源域交叉 / 上拉电平不匹配",
+        "message": "器件 U2(AT24C02N) 由 5V 供电，但其信号引脚 U2.5(SDA, 网络 I2C_SDA) 经上拉电阻 R2(4.7kΩ) 上拉到了不同电源域 3V3，存在逻辑高电平裕量不足或倒灌风险。",
+        "evidences": [
+          {
+            "sheet_uuid": "cd84c9bf947365fc",
+            "sheet_name": "Main",
+            "schematic_name": "Schematic1",
+            "primitive_id": "f6bc149f4f8d23b1",
+            "designator": "U2",
+            "pin_number": "5",
+            "pin_name": "SDA",
+            "net_name": "I2C_SDA",
+            "x": 2415.0,
+            "y": 885.0,
+            "kind": "pin"
+          },
+          {
+            "sheet_uuid": "cd84c9bf947365fc",
+            "sheet_name": "Main",
+            "schematic_name": "Schematic1",
+            "primitive_id": "6c0ea67591ac434b",
+            "designator": "R2",
+            "pin_number": "2",
+            "pin_name": "2",
+            "net_name": "I2C_SDA",
+            "x": 2630.0,
+            "y": 900.0,
+            "kind": "pin"
+          },
+          {
+            "sheet_uuid": "cd84c9bf947365fc",
+            "sheet_name": "Main",
+            "schematic_name": "Schematic1",
+            "primitive_id": "6c0ea67591ac434b",
+            "designator": "R2",
+            "pin_number": "1",
+            "pin_name": "1",
+            "net_name": "3V3",
+            "x": 2590.0,
+            "y": 900.0,
+            "kind": "pin"
+          }
+        ],
+        "metadata": {
+          "component": "U2",
+          "ic_supply_net": "5V",
+          "signal_net": "I2C_SDA",
+          "pullup_resistor": "R2",
+          "pullup_supply_net": "3V3"
+        }
+      },
+      {
+        "rule_id": "POWER_DOMAIN_MISMATCH",
+        "severity": "warning",
+        "title": "电源域交叉 / 上拉电平不匹配",
+        "message": "器件 U2(AT24C02N) 由 5V 供电，但其信号引脚 U2.6(SCL, 网络 I2C_SCL) 经上拉电阻 R3(4.7kΩ) 上拉到了不同电源域 3V3，存在逻辑高电平裕量不足或倒灌风险。",
+        "evidences": [
+          {
+            "sheet_uuid": "cd84c9bf947365fc",
+            "sheet_name": "Main",
+            "schematic_name": "Schematic1",
+            "primitive_id": "f6bc149f4f8d23b1",
+            "designator": "U2",
+            "pin_number": "6",
+            "pin_name": "SCL",
+            "net_name": "I2C_SCL",
+            "x": 2415.0,
+            "y": 895.0,
+            "kind": "pin"
+          },
+          {
+            "sheet_uuid": "cd84c9bf947365fc",
+            "sheet_name": "Main",
+            "schematic_name": "Schematic1",
+            "primitive_id": "f6e719e3d870497e",
+            "designator": "R3",
+            "pin_number": "2",
+            "pin_name": "2",
+            "net_name": "I2C_SCL",
+            "x": 2860.0,
+            "y": 900.0,
+            "kind": "pin"
+          },
+          {
+            "sheet_uuid": "cd84c9bf947365fc",
+            "sheet_name": "Main",
+            "schematic_name": "Schematic1",
+            "primitive_id": "f6e719e3d870497e",
+            "designator": "R3",
+            "pin_number": "1",
+            "pin_name": "1",
+            "net_name": "3V3",
+            "x": 2820.0,
+            "y": 900.0,
+            "kind": "pin"
+          }
+        ],
+        "metadata": {
+          "component": "U2",
+          "ic_supply_net": "5V",
+          "signal_net": "I2C_SCL",
+          "pullup_resistor": "R3",
+          "pullup_supply_net": "3V3"
+        }
+      }
+    ]
+  },
+  "evidences": [
+    {
+      "sheet_uuid": "cd84c9bf947365fc",
+      "sheet_name": "Main",
+      "schematic_name": "Schematic1",
+      "primitive_id": "ce36a175e3d953fa",
+      "designator": "U3",
+      "pin_number": "6",
+      "pin_name": "2IN-",
+      "net_name": "",
+      "x": 3120.0,
+      "y": 895.0,
+      "kind": "pin"
+    },
+    {
+      "sheet_uuid": "cd84c9bf947365fc",
+      "sheet_name": "Main",
+      "schematic_name": "Schematic1",
+      "primitive_id": "ce36a175e3d953fa",
+      "designator": "U3",
+      "pin_number": "7",
+      "pin_name": "2OUT",
+      "net_name": "FAULT2",
+      "x": 3120.0,
+      "y": 905.0,
+      "kind": "pin"
+    },
+    {
+      "sheet_uuid": "cd84c9bf947365fc",
+      "sheet_name": "Main",
+      "schematic_name": "Schematic1",
+      "primitive_id": "f6bc149f4f8d23b1",
+      "designator": "U2",
+      "pin_number": "5",
+      "pin_name": "SDA",
+      "net_name": "I2C_SDA",
+      "x": 2415.0,
+      "y": 885.0,
+      "kind": "pin"
+    },
+    {
+      "sheet_uuid": "cd84c9bf947365fc",
+      "sheet_name": "Main",
+      "schematic_name": "Schematic1",
+      "primitive_id": "6c0ea67591ac434b",
+      "designator": "R2",
+      "pin_number": "2",
+      "pin_name": "2",
+      "net_name": "I2C_SDA",
+      "x": 2630.0,
+      "y": 900.0,
+      "kind": "pin"
+    },
+    {
+      "sheet_uuid": "cd84c9bf947365fc",
+      "sheet_name": "Main",
+      "schematic_name": "Schematic1",
+      "primitive_id": "6c0ea67591ac434b",
+      "designator": "R2",
+      "pin_number": "1",
+      "pin_name": "1",
+      "net_name": "3V3",
+      "x": 2590.0,
+      "y": 900.0,
+      "kind": "pin"
+    },
+    {
+      "sheet_uuid": "cd84c9bf947365fc",
+      "sheet_name": "Main",
+      "schematic_name": "Schematic1",
+      "primitive_id": "f6bc149f4f8d23b1",
+      "designator": "U2",
+      "pin_number": "6",
+      "pin_name": "SCL",
+      "net_name": "I2C_SCL",
+      "x": 2415.0,
+      "y": 895.0,
+      "kind": "pin"
+    },
+    {
+      "sheet_uuid": "cd84c9bf947365fc",
+      "sheet_name": "Main",
+      "schematic_name": "Schematic1",
+      "primitive_id": "f6e719e3d870497e",
+      "designator": "R3",
+      "pin_number": "2",
+      "pin_name": "2",
+      "net_name": "I2C_SCL",
+      "x": 2860.0,
+      "y": 900.0,
+      "kind": "pin"
+    },
+    {
+      "sheet_uuid": "cd84c9bf947365fc",
+      "sheet_name": "Main",
+      "schematic_name": "Schematic1",
+      "primitive_id": "f6e719e3d870497e",
+      "designator": "R3",
+      "pin_number": "1",
+      "pin_name": "1",
+      "net_name": "3V3",
+      "x": 2820.0,
+      "y": 900.0,
+      "kind": "pin"
+    }
+  ]
+}

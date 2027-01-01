@@ -1,0 +1,711 @@
+{
+  "case_id": "case02_multipage_mcu_sensor",
+  "drc_passed": false,
+  "drc_count": 63,
+  "violations": [
+    {
+      "type": "warn",
+      "rule": "SHOWDANDLING",
+      "primitives": [
+        {
+          "primitiveId": "807aa86cc86295b8",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "$2N6"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "SHOWDANDLING",
+      "primitives": [
+        {
+          "primitiveId": "78d8a4576b38389a",
+          "sheet": "3aad98cf08a225a6",
+          "name": "$3N6"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "5V、5V、5V、5V",
+      "primitives": [
+        {
+          "primitiveId": "1c4d559da7394024",
+          "sheet": "167b30d81dee40b6",
+          "name": "$1N1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "GND、GND、GND、GND、GND、GND",
+      "primitives": [
+        {
+          "primitiveId": "755ba18b18ebb4bb",
+          "sheet": "167b30d81dee40b6",
+          "name": "$1N2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "3V3、3V3、3V3、3V3、3V3",
+      "primitives": [
+        {
+          "primitiveId": "fa768147a201cd71",
+          "sheet": "167b30d81dee40b6",
+          "name": "$1N3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "PWR_LED、PWR_LED",
+      "primitives": [
+        {
+          "primitiveId": "919645c096c155c4",
+          "sheet": "167b30d81dee40b6",
+          "name": "$1N4"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "e849d7102ad320cc",
+          "sheet": "167b30d81dee40b6",
+          "name": "J1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "bcf103c71d6b9f00",
+          "sheet": "167b30d81dee40b6",
+          "name": "C1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "ed426dffc6c0eb1f",
+          "sheet": "167b30d81dee40b6",
+          "name": "U1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "030ad85da661718a",
+          "sheet": "167b30d81dee40b6",
+          "name": "C2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "8c1250c5d8b90673",
+          "sheet": "167b30d81dee40b6",
+          "name": "R1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "71f7ee210f9dde31",
+          "sheet": "167b30d81dee40b6",
+          "name": "D1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "1c4d559da7394024",
+          "sheet": "167b30d81dee40b6",
+          "name": "5V"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "755ba18b18ebb4bb",
+          "sheet": "167b30d81dee40b6",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "fa768147a201cd71",
+          "sheet": "167b30d81dee40b6",
+          "name": "3V3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "919645c096c155c4",
+          "sheet": "167b30d81dee40b6",
+          "name": "PWR_LED"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "4c03b4e0b37a1918",
+          "sheet": "167b30d81dee40b6",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "a39d874a20edff29",
+          "sheet": "167b30d81dee40b6",
+          "name": "3V3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "1c4d559da7394024",
+          "sheet": "167b30d81dee40b6",
+          "name": "5V"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "755ba18b18ebb4bb",
+          "sheet": "167b30d81dee40b6",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "fa768147a201cd71",
+          "sheet": "167b30d81dee40b6",
+          "name": "3V3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "919645c096c155c4",
+          "sheet": "167b30d81dee40b6",
+          "name": "PWR_LED"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "3V3、3V3、3V3、3V3",
+      "primitives": [
+        {
+          "primitiveId": "63aa34845ef268d6",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "$2N1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "GND、GND、GND、GND、GND",
+      "primitives": [
+        {
+          "primitiveId": "32b632285bfa8319",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "$2N2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "NRST、NRST、NRST",
+      "primitives": [
+        {
+          "primitiveId": "cd5f8e057944ec2a",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "$2N3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "c7d3490dfc6e7926",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "U2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "5720f30d565200c9",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "C3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "069d903e5bf6f5fb",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "R2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "d1342f0c66ef39c1",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "C4"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "63aa34845ef268d6",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "3V3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "32b632285bfa8319",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "cd5f8e057944ec2a",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "NRST"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "0e0c474f181e468c",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "I2C_SDA"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "7d6ade96ef845aa6",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "I2C_SCL"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "807aa86cc86295b8",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "UART_TX"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "fe23024212d9a1f7",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "UART_RX"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "f88a5fa5b7da70b7",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "32b632285bfa8319",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "cd5f8e057944ec2a",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "NRST"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "0e0c474f181e468c",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "I2C_SDA"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "7d6ade96ef845aa6",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "I2C_SCL"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "807aa86cc86295b8",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "UART_TX"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "fe23024212d9a1f7",
+          "sheet": "8e76e1ebd46bde63",
+          "name": "UART_RX"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "3V3、3V3、3V3、3V3、3V3",
+      "primitives": [
+        {
+          "primitiveId": "d06d1e736e91da22",
+          "sheet": "3aad98cf08a225a6",
+          "name": "$3N1"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "GND、GND、GND、GND、GND、GND、GND",
+      "primitives": [
+        {
+          "primitiveId": "8160383437297425",
+          "sheet": "3aad98cf08a225a6",
+          "name": "$3N2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "I2C_SDA、I2C_SDA",
+      "primitives": [
+        {
+          "primitiveId": "b199baf1c180551a",
+          "sheet": "3aad98cf08a225a6",
+          "name": "$3N3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "I2C_SCL、I2C_SCL",
+      "primitives": [
+        {
+          "primitiveId": "5795aae1721db729",
+          "sheet": "3aad98cf08a225a6",
+          "name": "$3N4"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "ae7056cf54d46066",
+          "sheet": "3aad98cf08a225a6",
+          "name": "U3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "a7234b8970fd3999",
+          "sheet": "3aad98cf08a225a6",
+          "name": "R3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "b597a1623e8622ec",
+          "sheet": "3aad98cf08a225a6",
+          "name": "R4"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "baaf023789cabaf1",
+          "sheet": "3aad98cf08a225a6",
+          "name": "J2"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "d06d1e736e91da22",
+          "sheet": "3aad98cf08a225a6",
+          "name": "3V3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "8160383437297425",
+          "sheet": "3aad98cf08a225a6",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "b199baf1c180551a",
+          "sheet": "3aad98cf08a225a6",
+          "name": "I2C_SDA"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "5795aae1721db729",
+          "sheet": "3aad98cf08a225a6",
+          "name": "I2C_SCL"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "a190927f150c59e4",
+          "sheet": "3aad98cf08a225a6",
+          "name": "UART_RX"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "OBJECTOUTSIDESHEET",
+      "primitives": [
+        {
+          "primitiveId": "78d8a4576b38389a",
+          "sheet": "3aad98cf08a225a6",
+          "name": "UART_TXD"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "d95d9d572a9e88cf",
+          "sheet": "3aad98cf08a225a6",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "8160383437297425",
+          "sheet": "3aad98cf08a225a6",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "b199baf1c180551a",
+          "sheet": "3aad98cf08a225a6",
+          "name": "I2C_SDA"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "5795aae1721db729",
+          "sheet": "3aad98cf08a225a6",
+          "name": "I2C_SCL"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "a190927f150c59e4",
+          "sheet": "3aad98cf08a225a6",
+          "name": "UART_RX"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "78d8a4576b38389a",
+          "sheet": "3aad98cf08a225a6",
+          "name": "UART_TXD"
+        }
+      ]
+    }
+  ]
+}
