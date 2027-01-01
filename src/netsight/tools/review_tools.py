@@ -853,6 +853,21 @@ class SchematicToolSuite:
                     continue
                 if _SUPPLY_PIN_NAME_RE.search(p.pin_name) or _GND_PIN_NAME_RE.search(p.pin_name):
                     continue
+                # 若该信号网络同时挂接了下拉到 GND 的电阻（典型电阻分压节点，如 DIV_MID），
+                # 则其连向另一电源域的电阻属于分压上臂而非上拉电阻，不报上拉电源域交叉误报
+                has_pulldown_resistor = False
+                for peer in sig_net.pins:
+                    if peer.component_id == comp.primitive_id:
+                        continue
+                    pcomp = self.graph.components_by_id.get(peer.component_id)
+                    if not pcomp or len(pcomp.pins) != 2 or not pcomp.designator.upper().startswith("R"):
+                        continue
+                    other_pin = next((rp for rp in pcomp.pins if rp.pin_id != peer.pin_id), None)
+                    if other_pin and other_pin.net_name and self.graph.nets[other_pin.net_name].is_ground:
+                        has_pulldown_resistor = True
+                        break
+                if has_pulldown_resistor:
+                    continue
                 for peer in sig_net.pins:
                     if peer.component_id == comp.primitive_id:
                         continue
