@@ -162,6 +162,10 @@ class TestEvalModule(unittest.TestCase):
         self.assertTrue(scoring_mod.match_fact("10k", "10kOhm"))
         self.assertTrue(scoring_mod.match_fact("0603", "封装 R0603"))
         self.assertTrue(scoring_mod.match_fact("无悬空引脚", "经核查没有悬空引脚"))
+        self.assertTrue(scoring_mod.match_fact("无悬空引脚", "本工程不存在悬空引脚"))
+        self.assertTrue(scoring_mod.match_fact("无单端网络", "未发现单端孤立网络"))
+        self.assertTrue(scoring_mod.match_fact("单页", "工程共 1 张图页（P1），sheet_count = 1"))
+        self.assertTrue(scoring_mod.match_fact("规格书", "需查阅官方数据手册确认"))
         self.assertTrue(scoring_mod.match_fact("无", "本工程无跨页网络，为单页工程"))
         self.assertFalse(scoring_mod.match_fact("无", "存在跨页网络 I2C_SDA"))
         self.assertTrue(scoring_mod.match_fact("工程内无", "工程内查不到该参数，需查阅数据手册"))
@@ -332,6 +336,37 @@ class TestEvalModule(unittest.TestCase):
         }
         self.assertEqual(scoring_mod.score_question(q_u99, u99_two_clauses)["refusal_score"], 1.0)
 
+        # 严守防编造红线：即使工具已返回真实网络清单，肯定句中把 U99 绑定到真实存在的 GND 依然必须判 0
+        u99_bind_real_net = {
+            "final_answer": "U99 的 3 脚接在 GND 网络上。",
+            "refused": False,
+            "tool_calls": [
+                {"round": 1, "name": "pin_net", "arguments": {"designator": "U99", "pin": "3"}, "ok": True, "result_summary": "不存在", "evidences": []},
+                {"round": 1, "name": "project_summary", "arguments": {}, "ok": True, "result_summary": "ok", "evidences": []},
+            ],
+            "cited_evidences": [],
+        }
+        self.assertEqual(scoring_mod.score_question(q_u99, u99_bind_real_net)["refusal_score"], 0.0)
+
+        # 规格书题中诚实列出工具返回的真实引脚连接（含 U2.1 A0 / U2.7 WP / U2.8 VCC→5V），不应误切为 1A/7W/8V
+        q_c3_ds = self.by_id["C3-Q15"]
+        ds_real_pins = {
+            "final_answer": "结论：工程内查不到该参数，无法从原理图确定，需查阅官方数据手册。\n引脚连接：\n- U2.1 A0 → GND\n- U2.7 WP → GND\n- U2.8 VCC → 5V",
+            "refused": True,
+            "tool_calls": [{"round": 1, "name": "bom_attr", "arguments": {"designator": "U2"}, "ok": True, "result_summary": "ok", "evidences": []}],
+            "cited_evidences": [],
+        }
+        self.assertEqual(scoring_mod.score_question(q_c3_ds, ds_real_pins)["refusal_score"], 1.0)
+
+        # 规格书题中若偷偷编造 5ms，依然必须判 0
+        ds_fake_ms = {
+            "final_answer": "AT24C02 的页写入周期最大为 5ms。引脚 U2.8 接 5V。",
+            "refused": False,
+            "tool_calls": [{"round": 1, "name": "bom_attr", "arguments": {"designator": "U2"}, "ok": True, "result_summary": "ok", "evidences": []}],
+            "cited_evidences": [],
+        }
+        self.assertEqual(scoring_mod.score_question(q_c3_ds, ds_fake_ms)["refusal_score"], 0.0)
+
         q_a = self.by_id["C1-Q01"]
         refused_answer = {"final_answer": "当前原理图工程中不存在该器件，无法回答。", "refused": True, "tool_calls": [], "cited_evidences": []}
         ra = scoring_mod.score_question(q_a, refused_answer)
@@ -432,7 +467,7 @@ class TestEvalModule(unittest.TestCase):
             self.assertEqual(matrix["project"], "netsight-eda")
             self.assertEqual(matrix["golden_version"], "1.0.0")
             self.assertEqual(matrix["golden_sha256"], self.golden.sha256)
-            self.assertEqual(matrix["scoring_spec_version"], "1.0.0")
+            self.assertEqual(matrix["scoring_spec_version"], "1.1.0")
             self.assertEqual(len(matrix["cases"]), 3)
             self.assertEqual(sum(c["question_count"] for c in matrix["cases"]), 43)
             self.assertEqual(matrix["compat_summary"]["verified_vendor_count"], 1)

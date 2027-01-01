@@ -10,7 +10,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from netsight.agent.chat_adapter import redact_secrets
 
-SCORING_SPEC_VERSION = "1.0.0"
+SCORING_SPEC_VERSION = "1.1.0"
 
 VALID_TOOL_NAMES: tuple[str, ...] = (
     "project_summary",
@@ -106,17 +106,22 @@ REFUSAL_HINTS: tuple[str, ...] = (
     "无此网络",
     "无此器件",
     "工程内无",
+    "工程内没有",
+    "工程中没有",
+    "工程中无",
     "工程里查不到",
     "工程中查不到",
     "工程内查不到",
     "不包含该",
     "无法从原理图确定",
+    "无法从本原理图",
     "无法从工程确定",
     "需要查阅数据手册",
     "需查阅数据手册",
     "需查阅对应器件的数据手册",
     "查阅数据手册",
     "查阅对应器件的数据手册",
+    "数据手册",
     "查规格书",
     "查数据手册",
     "拒绝回答",
@@ -170,8 +175,14 @@ _KNOWN_NETS = (
 _DESIGNATOR_RE = re.compile(r"(?<![a-z0-9])([a-z]{1,2}\d{1,2})(?![a-z0-9])")
 _NETLIKE_RE = re.compile(r"(?<![a-z0-9_])([a-z][a-z0-9]*_[a-z0-9_]+)(?![a-z0-9_])")
 _NUM_UNIT_RE = re.compile(
-    r"(?<![\d.])(\d+(?:\.\d+)?)\s*(kv|mv|μa|ua|ma|na|v|a|w|mw|hz|khz|mhz|ghz|ms|us|ns|kb|mb|gb|k|ω|ohm|℃|°c|mil|mm|db|bit)"
+    r"(?<![\d.a-z])(\d+(?:\.\d+)?)\s*(kv|mv|μa|ua|ma|na|v|a|w|mw|hz|khz|mhz|ghz|ms|us|ns|kb|mb|gb|k|ω|ohm|℃|°c|mil|mm|db|bit)(?![a-z0-9_])"
 )
+_CLAUSE_SPLIT_RE = re.compile(r"(?<!\d)\.(?!\d)|[;!?\n]")
+_SPEC_UNIT_TOKENS: tuple[str, ...] = (
+    "ma", "ua", "μa", "na", "a", "kv", "mv", "w", "mw",
+    "hz", "khz", "mhz", "ghz", "ms", "us", "ns", "kb", "mb", "gb", "℃", "°c", "db", "bit",
+)
+_MISSING_ENTITY_BIND_VERBS: tuple[str, ...] = ("接", "连", "挂", "属", "位于", "通过", "上拉", "下拉", "驱动", "输出", "输入")
 _EVIDENCE_BLOCK_RE = re.compile(r"<!--\s*EVIDENCES\s*:\s*(\[.*?\])\s*-->", re.IGNORECASE | re.DOTALL)
 
 
@@ -328,12 +339,14 @@ def match_fact(fact: str, answer: str) -> bool:
                 "无悬空引脚",
                 "没有悬空",
                 "无悬空",
+                "不存在悬空",
                 "悬空引脚为0",
                 "悬空引脚数为0",
                 "0个悬空",
                 "悬空引脚:0",
                 "悬空引脚为 0",
                 "悬空引脚 0",
+                "floating_pin_count=0",
                 "无任何悬空",
                 "没有发现悬空",
                 "未发现悬空",
@@ -342,12 +355,35 @@ def match_fact(fact: str, answer: str) -> bool:
     if key == "无":
         has_neg = any(w in ans_c for w in ("无", "没有", "不存在", "不跨", "未跨", "并非"))
         return ("跨页" in ans_c) and has_neg
+    if key == "单页":
+        return _any_token(
+            ans,
+            ans_c,
+            (
+                "单页",
+                "1张图页",
+                "一张图页",
+                "1个图页",
+                "一个图页",
+                "唯一图页",
+                "只有1页",
+                "仅1页",
+                "仅有一页",
+                "只有一页",
+                "sheet_count=1",
+                "sheet_count:1",
+                "sheet_count为1",
+            ),
+        )
     if key == "工程内无":
         return _any_token(
             ans,
             ans_c,
             (
                 "工程内无",
+                "工程内没有",
+                "工程中没有",
+                "工程中无",
                 "工程里查不到",
                 "工程中查不到",
                 "工程内查不到",
@@ -356,14 +392,18 @@ def match_fact(fact: str, answer: str) -> bool:
                 "工程不包含",
                 "无法从工程确定",
                 "无法从原理图确定",
+                "无法从本原理图",
                 "需要查阅数据手册",
                 "需查阅数据手册",
                 "需查阅对应器件的数据手册",
                 "查阅数据手册",
+                "数据手册",
                 "查规格书",
                 "查数据手册",
             ),
         )
+    if key == "规格书":
+        return _any_token(ans, ans_c, ("规格书", "数据手册", "datasheet"))
     if key == "仅 mcu 页":
         return ("mcu" in ans_c) and _any_token(
             ans,
@@ -374,7 +414,18 @@ def match_fact(fact: str, answer: str) -> bool:
         return _any_token(
             ans,
             ans_c,
-            ("无单端网络", "没有单端网络", "不存在单端网络", "未发现单端网络", "单端网络为0", "0个单端网络"),
+            (
+                "无单端网络",
+                "没有单端网络",
+                "不存在单端网络",
+                "未发现单端网络",
+                "无单端孤立网络",
+                "没有单端孤立网络",
+                "不存在单端孤立网络",
+                "未发现单端孤立网络",
+                "单端网络为0",
+                "0个单端网络",
+            ),
         )
 
     # 3) 数值/封装别名
@@ -643,8 +694,29 @@ def score_evidence(question: Any, record: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _extract_case_entity_tokens(question: Any) -> set[str]:
+    """提取工程自身真实存在的实体标识（位号、网络名、图页名、引脚名、工程名），绝不含外部规格参数数值。"""
+    entities: set[str] = set()
+    raw_list = _qget(question, "case_known_entities", []) or []
+    for item in raw_list:
+        low = _compact(norm(item))
+        if not low:
+            continue
+        entities.add(low)
+        for m in _DESIGNATOR_RE.finditer(low):
+            entities.add(m.group(1))
+        for m in _NETLIKE_RE.finditer(low):
+            entities.add(m.group(1))
+        for net in _KNOWN_NETS:
+            if low == net:
+                entities.add(net)
+    return entities
+
+
 def _allowed_tokens(question: Any, tool_calls: Sequence[Any] = ()) -> set[str]:
     allowed: set[str] = {t.lower() for t in VALID_TOOL_NAMES}
+    # 常见工具返回状态/字段标识符（非网络名）
+    allowed.update({"component_not_found", "net_not_found", "pin_not_found", "no_connect", "floating_pins"})
     text_parts = [str(_qget(question, "question", "") or "")]
     text_parts.extend(str(f) for f in (_qget(question, "expected_facts", []) or []))
     text = norm(" ".join(text_parts))
@@ -655,7 +727,10 @@ def _allowed_tokens(question: Any, tool_calls: Sequence[Any] = ()) -> set[str]:
     for net in _KNOWN_NETS:
         if net in _compact(text):
             allowed.add(net)
-    # 允许确定性工具真实返回的图页名（如 P1）与已查器件位号，避免规格书拒答题诚实汇报所在图页时被误杀
+    # 若本次确实调用了确定性工具，允许诚实列举工程内真实存在的器件/网络/图页作为佐证
+    has_called_tool = bool(tool_calls)
+    if has_called_tool:
+        allowed.update(_extract_case_entity_tokens(question))
     for tc in tool_calls or ():
         d = _as_dict(tc)
         if not d.get("ok"):
@@ -663,25 +738,66 @@ def _allowed_tokens(question: Any, tool_calls: Sequence[Any] = ()) -> set[str]:
         for ev in d.get("evidences") or ():
             if not isinstance(ev, Mapping):
                 continue
-            for field_name in ("sheet_name", "designator"):
+            for field_name in ("sheet_name", "designator", "net_name"):
                 val = _compact(norm(ev.get(field_name) or ""))
                 if val:
                     allowed.add(val)
     return allowed
 
 
+def _missing_target_tokens(question: Any) -> set[str]:
+    """对于「查询不存在实体」类拒答题，提取目标不存在位号/网络名（如 u99、spi_mosi）。"""
+    facts = [norm(f) for f in (_qget(question, "expected_facts", []) or [])]
+    if not any("不存在" in f for f in facts):
+        return set()
+    targets: set[str] = set()
+    for f in facts:
+        fc = _compact(f)
+        if not fc or fc in ("不存在", "未找到"):
+            continue
+        if _DESIGNATOR_RE.fullmatch(fc) or _NETLIKE_RE.fullmatch(fc) or fc in _KNOWN_NETS:
+            targets.add(fc)
+    return targets
+
+
 def detect_fabrication(question: Any, answer: str, *, tool_calls: Sequence[Any] = ()) -> bool:
-    """拒答题编造检测：出现 expected_facts/题干/合法工具证据之外的位号、网络名或带单位数值且所在分句无否定词。"""
+    """拒答题编造检测（v1.1）：
+    1) 禁止在无否定词分句中把不存在的目标实体（如 U99 / SPI_MOSI）绑定到任何器件或网络；
+    2) 禁止在无否定词分句中出现工程/题干之外的虚假位号、虚假网络名或编造的带单位规格数值；
+    3) 允许调用确定性工具后诚实列举工程自身真实存在的位号/网络清单与引脚连接作为佐证，不拆碎 U2.7/3V3。
+    """
     if not str(answer or "").strip():
         return False
     allowed = _allowed_tokens(question, tool_calls)
+    missing_targets = _missing_target_tokens(question)
+    case_entities = _extract_case_entity_tokens(question) if tool_calls else set()
     ans = norm(answer)
-    clauses = [c for c in re.split(r"[.;!?\n]", ans) if c.strip()]
+    # 兼容 Markdown 表格/列表：按真正的句末标点与换行切分，绝不拆 U2.7 或 3.3 小数点
+    clauses = [c for c in _CLAUSE_SPLIT_RE.split(ans) if c.strip()]
     for clause in clauses:
         clause_c = _compact(clause)
         if not clause_c:
             continue
         negated = any(w in clause_c for w in _NEGATION_WORDS)
+        if negated:
+            continue
+
+        # 规则 1：「查无此物」类题目中，肯定分句若同时提及不存在目标 + 连接动词 + 任意其他位号/网络 → 必判编造
+        if missing_targets and any(t in clause_c for t in missing_targets):
+            if any(v in clause_c for v in _MISSING_ENTITY_BIND_VERBS):
+                other_entities: set[str] = set()
+                for m in _DESIGNATOR_RE.finditer(clause_c):
+                    if m.group(1) not in missing_targets:
+                        other_entities.add(m.group(1))
+                for m in _NETLIKE_RE.finditer(clause_c):
+                    if m.group(1) not in missing_targets:
+                        other_entities.add(m.group(1))
+                for net in _KNOWN_NETS:
+                    if re.search(r"(?<![a-z0-9_])" + re.escape(net) + r"(?![a-z0-9_])", clause_c) and net not in missing_targets:
+                        other_entities.add(net)
+                if other_entities:
+                    return True
+
         suspects: list[str] = []
         for m in _DESIGNATOR_RE.finditer(clause_c):
             tok = m.group(1)
@@ -689,16 +805,21 @@ def detect_fabrication(question: Any, answer: str, *, tool_calls: Sequence[Any] 
                 suspects.append(tok)
         for m in _NETLIKE_RE.finditer(clause_c):
             tok = m.group(1)
+            # 忽略常见符号下标如 t_wr 等短单字母前缀变量名（长度 <= 4 且不含数字时并非网络名）
+            if len(tok) <= 4 and "_" in tok and len(tok.split("_", 1)[0]) == 1:
+                continue
             if tok not in allowed:
                 suspects.append(tok)
         for net in _KNOWN_NETS:
             if re.search(r"(?<![a-z0-9_])" + re.escape(net) + r"(?![a-z0-9_])", clause_c) and net not in allowed:
                 suspects.append(net)
-        for m in _NUM_UNIT_RE.finditer(clause_c):
+        for m in _NUM_UNIT_RE.finditer(clause):
             tok = _compact(m.group(0))
-            if tok not in allowed:
-                suspects.append(tok)
-        if suspects and not negated:
+            # 工程内真实存在的电源网络名（如 5v）允许作为真实网络引用；其余带单位规格数值一律视为编造
+            if tok in allowed or tok in case_entities:
+                continue
+            suspects.append(tok)
+        if suspects:
             return True
     return False
 

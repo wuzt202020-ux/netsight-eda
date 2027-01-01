@@ -32,6 +32,7 @@ class GoldenQuestion:
     golden_coord_keys: list[list[Any]] = field(default_factory=list)
     golden_calls_ok: int = 0
     golden_calls_total: int = 0
+    case_known_entities: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -331,8 +332,19 @@ def attach_golden_evidence(
         proj = parse_eprj3_project(proj_dir)
         graph = SchematicGraph.from_project(proj)
         suite = SchematicToolSuite(graph)
+        summary_dict = graph.to_summary_dict()
+        known_entities: set[str] = {case.case_id, str(proj.name or "")}
+        for key in ("sheets", "designators", "nets", "buses"):
+            for item in summary_dict.get(key) or ():
+                if item:
+                    known_entities.add(str(item))
+        for pin in graph.pins:
+            if pin.pin_name:
+                known_entities.add(str(pin.pin_name))
+        sorted_entities = sorted(e for e in known_entities if e)
         stats["cases_processed"] += 1
         for q in case.questions:
+            q.case_known_entities = list(sorted_entities)
             ev_by_key: dict[tuple[str, str, str, str], dict[str, Any]] = {}
             coord_keys: set[tuple[str, str, float, float]] = set()
             ok_count = 0
