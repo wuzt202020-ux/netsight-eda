@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "live-deepseek-c3b59cf",
+  "started_at": "2027-01-01T11:39:03Z",
+  "finished_at": "2027-01-01T11:41:55Z",
+  "mode": "live",
+  "project": "netsight-eda",
+  "project_version": "0.1.0",
+  "code_commit": "c3b59cf",
+  "python": "3.14.7",
+  "platform": "win32",
+  "golden_version": "1.0.0",
+  "golden_sha256": "cf0461f4be326bb17c8407b07388bff73de19403542c2f9c055ac01a4d359baf",
+  "scoring_spec_version": "1.1.0",
+  "prompt_template_version": "1.1.0",
+  "run_command": "python -m netsight.eval.compat_matrix --providers providers.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat --run-id live-deepseek-c3b59cf --display-prefix docs/benchmarks/live-deepseek-c3b59cf",
+  "providers": [
+    {
+      "id": "deepseek",
+      "vendor": "DeepSeek",
+      "model": "deepseek-chat",
+      "model_version": "deepseek-chat"
+    }
+  ],
+  "evidence_precompute": {
+    "cases_processed": 3,
+    "questions_processed": 43,
+    "calls_total": 74,
+    "calls_ok": 74,
+    "failed_calls": [],
+    "missing_cases": []
+  },
+  "metadata_consistent": true
+}

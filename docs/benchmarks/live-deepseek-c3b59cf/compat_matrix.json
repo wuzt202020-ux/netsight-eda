@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2027-01-01T11:41:55Z",
+  "project": "netsight-eda",
+  "project_version": "0.1.0",
+  "code_commit": "c3b59cf",
+  "golden_version": "1.0.0",
+  "golden_sha256": "cf0461f4be326bb17c8407b07388bff73de19403542c2f9c055ac01a4d359baf",
+  "scoring_spec_version": "1.1.0",
+  "prompt_template_version": "1.1.0",
+  "run_command": "python -m netsight.eval.compat_matrix --providers providers.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat --run-id live-deepseek-c3b59cf --display-prefix docs/benchmarks/live-deepseek-c3b59cf",
+  "run_id": "live-deepseek-c3b59cf",
+  "mode": "live",
+  "cases": [
+    {
+      "case_id": "case01_basic_power_led",
+      "title": "单页 5V→3.3V LDO + 双 LED 指示 + NE555 最小系统（含 1 个悬空引脚）",
+      "question_count": 14
+    },
+    {
+      "case_id": "case02_multipage_mcu_sensor",
+      "title": "三页 MCU + I2C EEPROM 传感板（跨页网络 + UART 标签拼写隐患）",
+      "question_count": 14
+    },
+    {
+      "case_id": "case03_hierarchy_bus_audit",
+      "title": "单页多缺陷审计板（5V/3V3 混合电源域 + AT24C02 + LM393 + 4 位总线 DATA[0:3]）",
+      "question_count": 15
+    }
+  ],
+  "providers": [
+    {
+      "provider_id": "deepseek",
+      "vendor": "DeepSeek",
+      "model": "deepseek-chat",
+      "model_version": "deepseek-chat",
+      "model_version_reported": "deepseek-flash",
+      "adapter": "openai_compat",
+      "base_url": "https://api.deepseek.com/v1",
+      "run_command": "python -m netsight.eval.run_provider --provider deepseek --golden cases/golden_qa_v1.json --cases cases --out docs/benchmarks/live-deepseek-c3b59cf/providers/deepseek",
+      "status": "ok",
+      "verified_pass": true,
+      "overall_score": 0.984694,
+      "answer_accuracy": 1.0,
+      "refusal_accuracy": 1.0,
+      "evidence_rate": 1.0,
+      "tool_compliance": 0.94031,
+      "refusal_total": 9,
+      "refusal_correct": 9,
+      "questions_total": 43,
+      "questions_correct": 43,
+      "avg_latency_ms": 3993,
+      "latency_ms_p50": 3289,
+      "latency_ms_p95": 6305,
+      "total_tokens": 428349,
+      "tool_calls_total": 135,
+      "retries_total": 0,
+      "cases": [
+        {
+          "score": 0.995875,
+          "pass_rate": 1.0,
+          "answer_accuracy": 1.0,
+          "refusal_accuracy": 1.0,
+          "evidence_rate": 1.0,
+          "tool_compliance": 0.975,
+          "questions_total": 14,
+          "questions_correct": 14,
+          "answerable_total": 11,
+          "answerable_correct": 11,
+          "refusal_total": 3,
+          "refusal_correct": 3,
+          "case_id": "case01_basic_power_led",
+          "status": "ok"
+        },
+        {
+          "score": 0.979571,
+          "pass_rate": 1.0,
+          "answer_accuracy": 1.0,
+          "refusal_accuracy": 1.0,
+          "evidence_rate": 1.0,
+          "tool_compliance": 0.933333,
+          "questions_total": 14,
+          "questions_correct": 14,
+          "answerable_total": 11,
+          "answerable_correct": 11,
+          "refusal_total": 3,
+          "refusal_correct": 3,
+          "case_id": "case02_multipage_mcu_sensor",
+          "status": "ok"
+        },
+        {
+          "score": 0.979039,
+          "pass_rate": 1.0,
+          "answer_accuracy": 1.0,
+          "refusal_accuracy": 1.0,
+          "evidence_rate": 1.0,
+          "tool_compliance": 0.914444,
+          "questions_total": 15,
+          "questions_correct": 15,
+          "answerable_total": 12,
+          "answerable_correct": 12,
+          "refusal_total": 3,
+          "refusal_correct": 3,
+          "case_id": "case03_hierarchy_bus_audit",
+          "status": "ok"
+        }
+      ],
+      "gate_checks": {
+        "status_ok": true,
+        "metadata_consistent": true,
+        "answer_accuracy": true,
+        "evidence_rate": true,
+        "refusal_accuracy": true,
+        "tool_compliance": true,
+        "valid_tool_calls": true
+      },
+      "failure_reasons": [],
+      "log_path": "docs/benchmarks/live-deepseek-c3b59cf/providers/deepseek/per_question.jsonl",
+      "raw_dir": "docs/benchmarks/live-deepseek-c3b59cf/providers/deepseek/raw",
+      "report_path": "docs/benchmarks/live-deepseek-c3b59cf/compat_matrix.md",
+      "failure_reason": null
+    }
+  ],
+  "compat_summary": {
+    "verified_vendor_count": 1,
+    "verified_vendors": [
+      "DeepSeek"
+    ],
+    "failed_vendors": [],
+    "note": "仅统计同一 code_commit + 同一 golden_sha256 下 verified_pass=true 的厂商，每家厂商只计一次"
+  }
+}

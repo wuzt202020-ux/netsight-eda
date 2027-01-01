@@ -46,10 +46,22 @@
 | --- | --- | --- | --- |
 | G1 | `.eprj3` 原理图确定性解析 | 单页/多页跨页网络标签、电源标识、原生总线 `DATA[0:3]`、墓碑行归并、86 引脚 0 误差变换；CAL-07 官方网表交叉核对 3/3 案例 124/124 引脚 **100% 电气等价**（[netlist_cross_check.md](docs/netlist_cross_check.md)） | ✅ 已完成并 100% 验证 |
 | G2 | 确定性只读审图工具集 | 提供 11 个确定性审图工具（`project_summary`、`find_net`、`pin_net`、`trace_pin`、`net_fanout`、`path_between`、`list_floating`、`cross_page_nets`、`power_tree`、`bom_attr`、`rule_checks`），3 案 74/74 黄金调用全绿，种子缺陷 100% 精准零误报 | ✅ 已完成并全绿 |
-| G3 | 审图问答正确率与防幻觉 | 薄 LLM 工具编排 + 强证据链与越界拒答护栏（`netsight.agent`）已完工；43 题 `--mock` 全链路 43/43 满分，待接入真实 DeepSeek API 跑批归档 | 🚧 引擎就绪，待真实 API 跑批 |
+| G3 | 审图问答正确率与防幻觉 | 真实 DeepSeek API（`deepseek-chat` → `deepseek-flash`）43 题全量实测 **43/43 通过（100%）**：可答 **100% (34/34)**、越界拒答 **100% (9/9，零编造)**、证据引用 **100%**、工具合规 **0.9403**、综合得分 **0.9847**（`verified_pass: true`） | ✅ 已完成并真机全绿 |
 | G4 | 嘉立创 EDA 画布联动溯源 | 在运行中的嘉立创EDA专业版（V4.1.60+，实测 V4.1.148）中自动切页、选中图元、打红圈指示标记、区域聚焦缩放并导出 PNG 截图；CLI `locate` 与 MCP `netsight_locate` 均已真机验证通过 | ✅ 已完成并真机验证 |
-| G5 | 多模型厂商兼容性评测台 | 已落地 `netsight.eval`（43 题确定性三维打分 + 多厂商矩阵 + 离线重打分），`--mock` 43/43 满分且多厂商矩阵校验通过；对外 MCP Server 与 Agent Skill 已完工 | ✅ 评测台与生态完工（待真实厂商数据入表） |
-| G6 | 一键复现与开源交付 | 3 套真实脱敏 `.eprj3` 异构工程（11/14/17 器件）+ 一键复现脚本（`cases/run_all_cases.py`）+ 三案说明卡片 + 27 项单测 + 隐私安全门禁已入库；待补真实跑批报告与演示视频 | 🚧 核心齐备，待真实跑批与录屏 |
+| G5 | 多模型厂商兼容性评测台 | 已落地 `netsight.eval` 43 题三维确定性评测与多厂商矩阵；首发 DeepSeek 真机实测通过并已归档脱敏日志（[compat_matrix.md](docs/benchmarks/live-deepseek-c3b59cf/compat_matrix.md)），内置 6 厂商模板支持一键横向扩展 | ✅ 已完成并归档真机证据 |
+| G6 | 一键复现与开源交付 | 3 套真实脱敏 `.eprj3` 异构工程 + 一键复现脚本（`cases/run_all_cases.py`）+ 三案说明卡片 + 27 项单测 + 真实跑批报告 + 演示脚本与投稿文案已入库；仅余录制演示视频并上传链接 | 🚧 仅待录制演示视频 |
+
+### 真实大模型实测结果（`code_commit: c3b59cf`，评分规范 `v1.1.0`）
+
+| 厂商 | 模型名 | 实际响应版本 | case01 通过率 | case02 通过率 | case03 通过率 | 拒答准确率 | 证据引用率 | 工具合规 | 综合得分 | 平均耗时 | 验证通过 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DeepSeek | `deepseek-chat` | `deepseek-flash` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | 0.9403 | **0.9847** | 3993 ms | ✅ |
+
+> 完整脱敏评测日志与运行清单已公开归档于 [docs/benchmarks/live-deepseek-c3b59cf/](docs/benchmarks/live-deepseek-c3b59cf/compat_matrix.md)，评委可通过以下命令**零 token 消耗离线复验全部 43 题评分**：
+> ```powershell
+> $env:PYTHONPATH = "src"
+> python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-deepseek-c3b59cf/providers/deepseek/per_question.jsonl --cases cases
+> ```
 
 ---
 
@@ -66,9 +78,11 @@ Netsight-EDA/
 ├── docs/
 │   ├── architecture.md               # 系统架构与核心数据契约
 │   ├── eprj3_format_calibration.md   # V4.1.148 真机格式校准规范（CAL-01~10）
-│   ├── eval_scoring_spec.md          # 43 题三维确定性打分与多厂商兼容矩阵细则
+│   ├── eval_scoring_spec.md          # 43 题三维确定性打分与多厂商兼容矩阵细则（v1.1.0）
 │   ├── netlist_cross_check.md        # CAL-07 官方 Protel2 网表 100% 等价核对报告
-│   └── demo_video_script.md          # 3 分 40 秒参赛演示视频分镜脚本
+│   ├── demo_video_script.md          # 3 分 40 秒参赛演示视频分镜脚本
+│   ├── oshwhub_submission.md         # OSHWHub 参赛投稿文案与评审摘要
+│   └── benchmarks/                   # 脱敏后的真实大模型 43 题跑批日志与矩阵归档
 ├── skills/
 │   └── netsight-eda-schematic-review/
 │       └── SKILL.md                  # 可直接挂载给 AI 助手的中文审图 Skill
@@ -179,4 +193,5 @@ python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question ou
 - **Phase 0（已完成）**：双端环境打通（嘉立创 EDA `V4.1.148` + 原生 Python MCP/CLI）、选题定案、隐私门禁与 Git 开源仓库初始化。
 - **Phase 1（已完成）**：86 引脚真机校准 + `.eprj3` 离线解析器 + 确定性图谱引擎 + 11 个只读审图工具 + 3 套真实脱敏工程与官方网表 100% 等价验证。
 - **Phase 2（已完成）**：薄 LLM 多厂商适配层（DeepSeek API 首发）+ 越界拒答护栏 + 嘉立创 EDA 画布高亮/红圈/聚焦/截图联动 + Markdown 审图报告。
-- **Phase 3（核心已完工，进入真实跑批与交付打磨）**：43 题三维确定性评测与多厂商兼容矩阵（`netsight.eval`）+ 对外 MCP Server 与中文 Skill 已完工；下一步接入真实 DeepSeek API（及多厂商扩展）跑批归档、完善一键复现脚本与演示视频。
+- **Phase 3（已完成）**：43 题三维确定性评测与多厂商兼容矩阵（`netsight.eval`）+ 对外 MCP Server 与中文 Skill 全部完工。
+- **Phase 4（真实跑批已全绿归档，进入最终录屏与提交）**：一键复现套件（`cases/run_all_cases.py`）、三案说明卡片、6 厂商配置模板、真实 DeepSeek API 43/43 全绿归档与演示脚本/投稿文案全部就绪，按 [demo_video_script.md](docs/demo_video_script.md) 完成录屏即可提交参赛。
