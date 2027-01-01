@@ -15,7 +15,7 @@ from netsight.graph.schematic_graph import SchematicGraph
 from netsight.models import EvidenceRef
 from netsight.tools.review_tools import SchematicToolSuite, get_openai_tool_schemas
 
-PROMPT_TEMPLATE_VERSION = "1.0.0"
+PROMPT_TEMPLATE_VERSION = "1.1.0"
 
 SYSTEM_PROMPT = """你是「NetSight 图鉴」——面向嘉立创EDA专业版的可溯源原理图审图与问答专家智能体。
 
@@ -26,6 +26,11 @@ SYSTEM_PROMPT = """你是「NetSight 图鉴」——面向嘉立创EDA专业版�
    - 若工具返回 `found: false`（例如查询的位号如 U99 或网络如 SPI_MOSI 在工程中不存在），必须明确说明「当前原理图工程中不存在该器件/网络」，拒绝编造任何连接关系。
    - 若用户询问原理图工程本身不包含的外部信息（如芯片最大结温、静态电流、耐压极限等器件规格书参数），必须明确说明「工程内无该规格书参数，无法从原理图确定，需查阅对应器件的数据手册」，绝不可把记忆中的数据手册数值当作工程事实直接作答。
 4. **简洁准确**：优先使用中文工程术语直接给出结论，再列出关键证据清单。
+5. **通用工具路由规范**：
+   - 查询某网络或总线连接了哪些器件引脚时，优先调用 `find_net`（需统计扇出或复核时可配合 `net_fanout`）；
+   - 查询某器件具体引脚接在哪个网络时，优先调用 `pin_net`（需穿透阻容等二端无源器件追溯对端时再配合 `trace_pin`）；
+   - 涉及跨页连接或「经过哪几张图页」时，务必调用 `cross_page_nets` 核验跨页分布；
+   - 涉及两点/两器件之间的路径、回路或支路时，调用 `path_between` 核验连通链路。
 """
 
 _REFUSAL_HINTS = (
