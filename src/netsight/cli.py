@@ -99,9 +99,10 @@ def main(argv: list[str] | None = None) -> int:
                 "parser": "ready (Phase 1)",
                 "graph": "ready (Phase 1)",
                 "tools": "ready (11 deterministic tools)",
-                "bridge": "ready (select + indicator markers + screenshot)",
+                "bridge": "ready (select + indicator markers + zoom + screenshot)",
                 "agent": "ready (OpenAI-compat multi-vendor + refusal guard)",
-                "eval": "in progress (Phase 3)",
+                "eval": "ready (43-question deterministic scoring + multi-vendor compat matrix)",
+                "mcp": "ready (stdio JSON-RPC 2.0 server: netsight_inspect/tool/locate)",
             },
         }
         print(json.dumps(payload, ensure_ascii=False, indent=2))

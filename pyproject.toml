@@ -17,6 +17,7 @@ dependencies = []
 
 [project.scripts]
 netsight = "netsight.cli:main"
+netsight-mcp = "netsight.mcp.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

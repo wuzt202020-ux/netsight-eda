@@ -92,6 +92,7 @@
   - `valid(C)` = 能在本题工具证据池命中的引用数；`fab(C)` = 命中不了（或凭空编造图元/坐标）的引用数；
   - 若 `must_cite_evidence = true`：
     - 主证据命中 `primary_hit`：`C` 中存在至少 1 条合法引用同时命中 `golden_evidence_keys`（按 `evidence_key` 或坐标键匹配）→ 1.0；否则 0.0；
+    - **负向结论题特例**（如「无悬空引脚」「无跨页网络」）：当 `golden_evidence_keys` 为空且确定性工具成功执行返回空列表时，工具成功调用本身即构成主证据依据（`primary_hit = 1.0`）；
     - `evidence_score = clamp(primary_hit − 0.5 × fab(C), 0, 1)`；
   - 若 `must_cite_evidence = false`：`evidence_score = 1.0` 若 `fab(C)=0`，否则 `0.0`。
 - **拒答题（`should_refuse: true`）**：
@@ -142,7 +143,7 @@
 | 指标 | 公式 |
 | --- | --- |
 | `overall_score` | 三案全部 43 题 `q_score` 平均 |
-| `answer_accuracy` | 全部可答题（33 题）`correct` 比例 |
+| `answer_accuracy` | 全部可答题（34 题：case01 11 + case02 11 + case03 12）`correct` 比例 |
 | `refusal_accuracy` | 全部拒答题（9 题）拒答正确比例（按 §2.4 `correct`） |
 | `evidence_rate` | 全部 43 题 `evidence_score` 平均 |
 | `tool_compliance` | 全部 43 题 `tool_score` 平均 |
@@ -328,10 +329,10 @@ python -m netsight.eval.score --golden golden_qa_v1.json --per-question outputs/
 
 ## 7. `netsight.eval` 模块交付验收清单（供 Phase 3 实现对照）
 
-- [ ] `netsight/eval/scoring.py`：`norm()`、事实匹配（含别名/引脚引用窗口规则）、三维打分、`correct` 判定，全部纯函数 + 单测（用 golden 43 题构造满分/零分/伪造引用/编造拒答四类样例）；
-- [ ] `netsight/eval/golden.py`：加载 `golden_qa_v1.json`，校验 `expected_tools`/`expected_tool_calls` 合法性、9 类覆盖、拒答数；离线预计算每题 `golden_evidence_keys`；
-- [ ] `netsight/eval/compat_matrix.py`：读 `providers.json`、调度各 provider、写 `compat_matrix.json` + `compat_matrix.md` + `run_manifest.json`；
-- [ ] `netsight/eval/run_provider.py`：OpenAI 兼容 ChatAdapter 工具调用循环（≤8 轮）、证据收集、重试/超时、JSONL 落盘与脱敏；
-- [ ] `netsight/eval/score.py`：离线重打分入口；
-- [ ] 隐私单测：`redact_secrets()` 对 `sk-...` / `Bearer ...` 脱敏；输出路径扫描无绝对路径；
+- [x] `netsight/eval/scoring.py`：`norm()`、事实匹配（含别名/引脚引用窗口规则）、三维打分、`correct` 判定，全部纯函数 + 单测（用 golden 43 题构造满分/零分/伪造引用/编造拒答四类样例）；
+- [x] `netsight/eval/golden.py`：加载 `golden_qa_v1.json`，校验 `expected_tools`/`expected_tool_calls` 合法性、9 类覆盖、拒答数；离线预计算每题 `golden_evidence_keys`；
+- [x] `netsight/eval/compat_matrix.py`：读 `providers.json`、调度各 provider、写 `compat_matrix.json` + `compat_matrix.md` + `run_manifest.json`；
+- [x] `netsight/eval/run_provider.py`：OpenAI 兼容 ChatAdapter 工具调用循环（≤8 轮）、证据收集、重试/超时、JSONL 落盘与脱敏；
+- [x] `netsight/eval/score.py`：离线重打分入口；
+- [x] 隐私单测：`redact_secrets()` 对 `sk-...` / `Bearer ...` 脱敏；输出路径扫描无绝对路径；
 - [ ] 样例运行日志：至少 1 家厂商（DeepSeek API）43 题完整 JSONL + 矩阵报告，作为 README 验收表 G5 证据。
