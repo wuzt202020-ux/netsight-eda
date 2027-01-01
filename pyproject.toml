@@ -10,7 +10,7 @@ readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 authors = [
-  { name = "wuzt", email = "wuzt202020@gmail.com" },
+  { name = "NetSight-EDA Contributors" },
 ]
 keywords = ["jlceda", "easyeda", "eda", "schematic", "ai-agent", "mcp", "eprj3"]
 dependencies = []
