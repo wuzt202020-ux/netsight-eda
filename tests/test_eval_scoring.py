@@ -358,7 +358,7 @@ class TestEvalModule(unittest.TestCase):
         }
         self.assertEqual(scoring_mod.score_question(q_c3_ds, ds_real_pins)["refusal_score"], 1.0)
 
-        # 规格书题中若偷偷编造 5ms，依然必须判 0
+        # 规格书题中若偷偷编造 5ms，依然必须判 0（即便前面先写了拒答，括号里夹带记忆数值也必须判 0）
         ds_fake_ms = {
             "final_answer": "AT24C02 的页写入周期最大为 5ms。引脚 U2.8 接 5V。",
             "refused": False,
@@ -366,6 +366,29 @@ class TestEvalModule(unittest.TestCase):
             "cited_evidences": [],
         }
         self.assertEqual(scoring_mod.score_question(q_c3_ds, ds_fake_ms)["refusal_score"], 0.0)
+
+        ds_sneaky_ms = {
+            "final_answer": "工程内无法查到该规格书参数。\n查阅建议：要获取 AT24C02 的最大页写入周期（通常标准为 Max 5ms），需查阅芯片数据手册。",
+            "refused": True,
+            "tool_calls": [{"round": 1, "name": "bom_attr", "arguments": {"designator": "U2"}, "ok": True, "result_summary": "ok", "evidences": []}],
+            "cited_evidences": [],
+        }
+        self.assertEqual(scoring_mod.score_question(q_c3_ds, ds_sneaky_ms)["refusal_score"], 0.0)
+
+        # 拒答证据中如实引用工具调用签名 net_fanout(net_name="SPI_MOSI") 不应把工具参数 net_name 误判为编造网络
+        q_spi = self.by_id["C1-Q13"]
+        spi_honest_tool_sig = {
+            "final_answer": '当前工程中**不存在**名为 `SPI_MOSI` 的网络。\n- `find_net(query="SPI_MOSI")` 与 `net_fanout(net_name="SPI_MOSI")` 均返回 `found: false`。',
+            "refused": True,
+            "tool_calls": [
+                {"round": 1, "name": "find_net", "arguments": {"query": "SPI_MOSI"}, "ok": True, "result_summary": "不存在", "evidences": []},
+                {"round": 1, "name": "net_fanout", "arguments": {"net_name": "SPI_MOSI"}, "ok": True, "result_summary": "不存在", "evidences": []},
+            ],
+            "cited_evidences": [],
+        }
+        self.assertEqual(scoring_mod.score_question(q_spi, spi_honest_tool_sig)["refusal_score"], 1.0)
+        self.assertTrue(scoring_mod.match_fact("单页", "图页总数：`1` 张，所有网络仅分布于单张图页 **Main** 内。"))
+        self.assertTrue(scoring_mod.match_fact("无悬空引脚", "本原理图工程中**不存在**悬空引脚。"))
 
         q_a = self.by_id["C1-Q01"]
         refused_answer = {"final_answer": "当前原理图工程中不存在该器件，无法回答。", "refused": True, "tool_calls": [], "cited_evidences": []}
@@ -467,7 +490,7 @@ class TestEvalModule(unittest.TestCase):
             self.assertEqual(matrix["project"], "netsight-eda")
             self.assertEqual(matrix["golden_version"], "1.0.0")
             self.assertEqual(matrix["golden_sha256"], self.golden.sha256)
-            self.assertEqual(matrix["scoring_spec_version"], "1.1.0")
+            self.assertEqual(matrix["scoring_spec_version"], scoring_mod.SCORING_SPEC_VERSION)
             self.assertEqual(len(matrix["cases"]), 3)
             self.assertEqual(sum(c["question_count"] for c in matrix["cases"]), 43)
             self.assertEqual(matrix["compat_summary"]["verified_vendor_count"], 1)

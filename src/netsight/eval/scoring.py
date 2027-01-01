@@ -10,7 +10,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from netsight.agent.chat_adapter import redact_secrets
 
-SCORING_SPEC_VERSION = "1.1.0"
+SCORING_SPEC_VERSION = "1.1.1"
 
 VALID_TOOL_NAMES: tuple[str, ...] = (
     "project_summary",
@@ -304,12 +304,17 @@ def _standalone_number(ans: str, digits: str) -> bool:
     return bool(re.search(r"(?<![\d.])" + re.escape(digits) + r"(?![\d.])", ans))
 
 
+def _strip_md_decor(text: str) -> str:
+    """移除常见 Markdown 行内强调/代码反引号装饰符，避免 `**不存在**悬空` 或 `` `1` 张 `` 打断事实匹配。"""
+    return text.replace("**", "").replace("`", "")
+
+
 def match_fact(fact: str, answer: str) -> bool:
     """判断单个 expected_fact 是否在回答中命中（含引脚引用窗口与别名规则）。"""
     raw = str(fact or "").strip()
     if not raw:
         return True
-    ans = norm(answer)
+    ans = _strip_md_decor(norm(answer))
     ans_c = _compact(ans)
     if not ans:
         return False
@@ -361,8 +366,13 @@ def match_fact(fact: str, answer: str) -> bool:
             ans_c,
             (
                 "单页",
+                "单张图页",
                 "1张图页",
                 "一张图页",
+                "仅1张图页",
+                "只有1张图页",
+                "仅包含1张图页",
+                "图页总数:1",
                 "1个图页",
                 "一个图页",
                 "唯一图页",
@@ -715,6 +725,12 @@ def _extract_case_entity_tokens(question: Any) -> set[str]:
 
 def _allowed_tokens(question: Any, tool_calls: Sequence[Any] = ()) -> set[str]:
     allowed: set[str] = {t.lower() for t in VALID_TOOL_NAMES}
+    # 全部合法工具入参名（如 net_name / sheet_name / expand_passives / ignore_ground）属于工具调用自述而非网络名
+    for spec in TOOL_SIGNATURES.values():
+        for pname in spec.get("required", ()) or ():
+            allowed.add(str(pname).lower())
+        for pname in spec.get("optional", ()) or ():
+            allowed.add(str(pname).lower())
     # 常见工具返回状态/字段标识符（非网络名）
     allowed.update({"component_not_found", "net_not_found", "pin_not_found", "no_connect", "floating_pins"})
     text_parts = [str(_qget(question, "question", "") or "")]

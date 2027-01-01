@@ -6,7 +6,7 @@
     "single_vendor_check": "首次接入某厂商可先用 run_provider 单独跑 1 家：python -m netsight.eval.run_provider --provider deepseek --providers providers.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat/<run_id>/providers/deepseek",
     "notes_on_providers": [
       "DeepSeek：首发主验证厂商，OpenAI 兼容端点 https://api.deepseek.com/v1，默认模型 deepseek-chat。",
-      "Google Gemini AI Studio：OpenAI 兼容端点 https://generativelanguage.googleapis.com/v1beta/openai，示例模型 gemini-3.5-flash；适配层自动透传多轮 tool_calls 中的 extra_content（thought_signature）。",
+      "Google Gemini AI Studio：OpenAI 兼容端点 https://generativelanguage.googleapis.com/v1beta/openai，示例模型 gemini-4-hydrogen；适配层自动透传多轮 tool_calls 中的 extra_content（thought_signature）。",
       "月之暗面 Kimi / Moonshot：https://api.moonshot.cn/v1，示例模型 kimi-k3.2-flash（Kimi k3 系列思考模型要求 temperature=1，适配层自动透传 reasoning_content）。",
       "阿里云通义千问 DashScope：OpenAI 兼容模式端点 https://dashscope.aliyuncs.com/compatible-mode/v1，示例模型 qwen-plus。",
       "智谱 BigModel：https://open.bigmodel.cn/api/paas/v4，示例模型 glm-4-plus（也可改为 glm-4.5-air 等账号可用模型）。",
@@ -30,8 +30,8 @@
     {
       "id": "gemini",
       "vendor": "Google Gemini",
-      "model": "gemini-3.5-flash",
-      "model_version": "gemini-3.5-flash",
+      "model": "gemini-4-hydrogen",
+      "model_version": "gemini-4-hydrogen",
       "adapter": "openai_compat",
       "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
       "api_key_env": "GEMINI_API_KEY,GEMINI_AI_STUDIO",

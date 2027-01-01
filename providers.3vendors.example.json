@@ -5,7 +5,7 @@
     "usage": "python -m netsight.eval.compat_matrix --providers providers.3vendors.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat",
     "vendors": [
       "DeepSeek (deepseek-chat)",
-      "Google Gemini AI Studio (gemini-3.5-flash)",
+      "Google Gemini AI Studio (gemini-4-hydrogen)",
       "月之暗面 Kimi (kimi-k3.2-flash)"
     ]
   },
@@ -24,8 +24,8 @@
     {
       "id": "gemini",
       "vendor": "Google Gemini",
-      "model": "gemini-3.5-flash",
-      "model_version": "gemini-3.5-flash",
+      "model": "gemini-4-hydrogen",
+      "model_version": "gemini-4-hydrogen",
       "adapter": "openai_compat",
       "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
       "api_key_env": "GEMINI_API_KEY,GEMINI_AI_STUDIO",
