@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "live-3vendors-2be3011",
+  "started_at": "2027-01-01T12:04:37Z",
+  "finished_at": "2027-01-01T12:38:21Z",
+  "mode": "live",
+  "project": "netsight-eda",
+  "project_version": "0.1.0",
+  "code_commit": "2be3011",
+  "scoring_commit": "79bf566",
+  "python": "3.14.7",
+  "platform": "win32",
+  "golden_version": "1.0.0",
+  "golden_sha256": "cf0461f4be326bb17c8407b07388bff73de19403542c2f9c055ac01a4d359baf",
+  "scoring_spec_version": "1.1.1",
+  "prompt_template_version": "1.1.0",
+  "run_command": "python -m netsight.eval.compat_matrix --providers providers.3vendors.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat --run-id live-3vendors-2be3011 --display-prefix docs/benchmarks/live-3vendors-2be3011",
+  "providers": [
+    {
+      "id": "deepseek",
+      "vendor": "DeepSeek",
+      "model": "deepseek-chat",
+      "model_version": "deepseek-chat",
+      "model_version_reported": "deepseek-flash"
+    },
+    {
+      "id": "gemini",
+      "vendor": "Google Gemini",
+      "model": "gemini-4-hydrogen",
+      "model_version": "gemini-4-hydrogen",
+      "model_version_reported": "gemini-4-hydrogen"
+    },
+    {
+      "id": "moonshot",
+      "vendor": "月之暗面 Kimi",
+      "model": "kimi-k3.2-flash",
+      "model_version": "kimi-k3.2-flash",
+      "model_version_reported": "kimi-k3.2-flash"
+    }
+  ],
+  "evidence_precompute": {
+    "cases_processed": 3,
+    "questions_processed": 43,
+    "calls_total": 74,
+    "calls_ok": 74,
+    "failed_calls": [],
+    "missing_cases": []
+  },
+  "metadata_consistent": true,
+  "audit_note": "DeepSeek、Google Gemini (gemini-4-hydrogen) 与月之暗面 Kimi (kimi-k3.2-flash) 三家厂商均在精确同一代码提交 2be3011 与同一题库 golden_qa_v1.json 上完成真实全量 43 题跑批（共 129 题），随后统一采用 scoring_spec v1.1.1（提交 79bf566）进行确定性离线定分，评委可通过 python -m netsight.eval.score 对三份 per_question.jsonl 零 token 复现完全一致的结果。"
+}

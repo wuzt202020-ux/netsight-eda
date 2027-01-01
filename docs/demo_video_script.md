@@ -22,7 +22,7 @@
 | 分镜 | 时间码 | 时长 | 主题 | 核心画面 | 字幕/口播目标 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `0:00–0:25` | 25s | 痛点开场 + 定位 | LLM 盲猜幻觉 vs NetSight 三段式架构图 | 3 句话立住问题与方案 |
-| 2 | `0:25–1:05` | 40s | 核心硬实力证明 | 终端运行 `cases/run_all_cases.py` + 单元测试 | 86 引脚零误差、CAL-07 124/124、27/27 单测 |
+| 2 | `0:25–1:05` | 40s | 核心硬实力证明 | 终端运行 `cases/run_all_cases.py` + 单元测试 | 86 引脚零误差、CAL-07 124/124、29/29 单测 |
 | 3 | `1:05–1:55` | 50s | 场景一：`case02` 跨页审图 + 红圈定位 | 嘉立创EDA `case02` + `netsight ask --locate` / MCP | 自动切 `MCU` 页、红圈 `U2`、`UART_TX↔UART_TXD` 拼写隐患 + 坐标证据报告 |
 | 4 | `1:55–2:35` | 40s | 场景二：`case03` 多缺陷 + 越界拒答 | `rule_checks` 4 项 + `ask` 问 `U99` / `AT24C02` 页写入时间 | 4 项隐患 0 误报；查无此物/规格书参数坚决拒答 |
 | 5 | `2:35–3:15` | 40s | 多厂商兼容矩阵 + MCP/Skill 生态 | `compat_matrix.md` 表格 + MCP 工具调用 | 43 题三维评测、多厂商兼容加分、三形态接入 |
@@ -103,17 +103,17 @@ python -m netsight ask cases/case03_hierarchy_bus_audit/project "U2（AT24C02）
 ## 6. 分镜 5｜`2:35–3:15` 多厂商兼容评测台 + MCP/Skill 生态（40 秒）
 
 **画面操作清单**
-1. 2:35–2:58：展示真实跑批产出的 `compat_matrix.md`（厂商、模型版本、三案通过率、拒答准确率、证据引用率、平均耗时、验证通过）。
-2. 2:58–3:15：展示多厂商模板 `providers.multi_vendor.example.json`（仅环境变量名，无明文 Key）与零依赖 MCP Server（`netsight_inspect / netsight_tool / netsight_locate`）及中文 `SKILL.md`。
+1. 2:35–2:58：展示已归档的三厂商真实跑批报告 `docs/benchmarks/live-3vendors-2be3011/compat_matrix.md`（DeepSeek `0.9833` + Google Gemini `gemini-4-hydrogen` `0.9907` + 月之暗面 Kimi `kimi-k3.2-flash` `0.9851`，三家均 43/43 满分、兼容性加分厂商数 = 3）。
+2. 2:58–3:15：展示 7 厂商模板 `providers.multi_vendor.example.json`（仅环境变量名，无明文 Key）与零依赖 MCP Server（`netsight_inspect / netsight_tool / netsight_locate`）及中文 `SKILL.md`。
 
 **精确可复制命令**
 ```powershell
-python -m netsight.eval.compat_matrix --providers providers.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat
-python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question outputs/compat/<run_id>/providers/deepseek/per_question.jsonl --cases cases
+python -m netsight.eval.compat_matrix --providers providers.3vendors.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat
+python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/gemini/per_question.jsonl --cases cases
 ```
 
 **口播 / 字幕文案**
-> 「模型接入是可替换的薄层。同一套 43 题黄金题库、同一套三维客观打分——事实命中、证据引用、越界拒答——一键跑出多厂商兼容矩阵，实测通过的厂商直接计入兼容性加分。它还能以零依赖 MCP Server 和中文 Skill 挂进任意 AI 助手，开箱即用。」
+> 「模型接入是可替换的薄层。同一套 43 题黄金题库、同一套三维客观打分——事实命中、证据引用、越界拒答——我们在同一代码基线上实测通过了 DeepSeek、Google Gemini 4 Hydrogen 和月之暗面 Kimi 三家不同协议生态的厂商，129 题全部 100% 通过、零编造、零伪造引用。它还能以零依赖 MCP Server 和中文 Skill 挂进任意 AI 助手，开箱即用。」
 
 ---
 

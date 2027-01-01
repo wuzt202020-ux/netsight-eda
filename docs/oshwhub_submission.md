@@ -10,11 +10,11 @@
 | 字段 | 内容 |
 | --- | --- |
 | 项目名称 | **NetSight 图鉴（Netsight-EDA）** — 面向嘉立创EDA专业版的可溯源原理图审图与问答智能体 |
-| 参赛赛道 | **AI Agent 赛道**（首发主验证厂商 DeepSeek API，原生支持多厂商 OpenAI 兼容扩展） |
+| 参赛赛道 | **AI Agent 赛道**（已同版本真机实测全绿通过 **3 家厂商**：DeepSeek、Google Gemini、月之暗面 Kimi） |
 | 统一参赛话题 | **`#嘉立创EDA AI生态热身赛`** |
 | GitHub 公开仓库 | `https://github.com/wuzt202020-ux/netsight-eda` |
 | 开源协议 | MIT License |
-| 核心评测基线提交 | `c3b59cf`（仓库保留从立项起连续 10+ 规范开发提交，全量通过隐私安全门禁） |
+| 核心评测基线提交 | `2be3011`（评分规范 `v1.1.1` 提交 `79bf566`；仓库保留从立项起连续 14+ 规范开发提交，全量通过隐私安全门禁） |
 | 演示视频链接 | `<待填入演示视频链接>` |
 | 技术栈 | 纯 Python 3.10+ 标准库（**零第三方依赖**）；嘉立创EDA 专业版客户端 V4.1.60+（实测基线 V4.1.148） |
 
@@ -40,8 +40,8 @@
 | 壁垒 | 真机实测证据 | 一键复跑命令 |
 | --- | --- | --- |
 | **① 真机校准 + 官方网表 100% 电气等价** | 嘉立创EDA V4.1.148 实测 **86 引脚零误差**（`max_error=0.0`，8 组旋转×镜像）；**CAL-07** 三套真实工程 **42 器件 / 32 网络 / 124/124 引脚条目**与官方 Protel2 网表 **100% 等价、0 差异**（[docs/netlist_cross_check.md](netlist_cross_check.md)） | `python cases/run_all_cases.py`；`python scripts/netlist_cross_check.py --cases cases` |
-| **② 零依赖内核 + 实时画布联动 + 三形态生态** | 纯 Python 标准库零依赖；3 案种子缺陷精准命中（1/2/4 项，**0 误报**）；CLI `locate` 与 MCP `netsight_locate` 均在 V4.1.148 真机通过自动切页/选中/红圈/聚焦/截图；27 项自动化测试约 1.4 秒全绿 | `python -m netsight inspect <project> --rules`；`python -m netsight locate ...`；`python -m netsight.mcp.server` |
-| **③ 43 题客观评测台 + 真实 DeepSeek 43/43 全通过** | 43 题黄金题库（34 可答 + 9 越界拒答，74 条标准工具调用）× 三维确定性打分（v1.1.0）；真实 DeepSeek API 同版本实测 **43/43 全通过（综合得分 0.9847，拒答 100%，证据 100%，工具合规 0.9403）** | `python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-deepseek-c3b59cf/providers/deepseek/per_question.jsonl --cases cases` |
+| **② 零依赖内核 + 实时画布联动 + 三形态生态** | 纯 Python 标准库零依赖；3 案种子缺陷精准命中（1/2/4 项，**0 误报**）；CLI `locate` 与 MCP `netsight_locate` 均在 V4.1.148 真机通过自动切页/选中/红圈/聚焦/截图；29 项自动化测试约 1.4 秒全绿 | `python -m netsight inspect <project> --rules`；`python -m netsight locate ...`；`python -m netsight.mcp.server` |
+| **③ 43 题客观评测台 + 3 厂商 129/129 全通过** | 43 题黄金题库（34 可答 + 9 越界拒答，74 条标准工具调用）× 三维确定性打分（`v1.1.1`）；**DeepSeek (`0.9833`)、Google Gemini `gemini-4-hydrogen` (`0.9907`)、月之暗面 Kimi `kimi-k3.2-flash` (`0.9851`) 三厂商同版本 129/129 全绿通过（`verified_vendor_count = 3`）** | `python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/gemini/per_question.jsonl --cases cases` |
 
 ---
 
@@ -55,16 +55,21 @@
 
 ---
 
-## 5. 真实大模型评测实证与多厂商兼容扩展
+## 5. 真实多厂商大模型评测实证（兼容性加分厂商数 = 3）
 
-基于精确提交 `c3b59cf`、统一题库 `golden_qa_v1.json`（SHA-256: `cf0461f4...`）、评分规范 `v1.1.0`、Prompt 模板 `v1.1.0` 的真实运行记录（完整脱敏日志归档于 `docs/benchmarks/live-deepseek-c3b59cf/`）：
+基于精确同一代码提交 `2be3011`、同一题库 `golden_qa_v1.json`（SHA-256: `cf0461f4...`）、Prompt 模板 `v1.1.0` 与统一确定性评分规范 `v1.1.1` 的真实运行记录（完整脱敏日志归档于 `docs/benchmarks/live-3vendors-2be3011/`）：
 
 | 厂商 | 模型名 | 实际响应版本 | case01 通过率 | case02 通过率 | case03 通过率 | 拒答准确率 | 证据引用率 | 工具合规 | 综合得分 | 平均耗时(ms) | 日志路径 | 验证通过 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DeepSeek | `deepseek-chat` | `deepseek-flash` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | 0.9403 | **0.9847** | 3993 | `docs/benchmarks/live-deepseek-c3b59cf/providers/deepseek/per_question.jsonl` | ✅ |
+| DeepSeek | `deepseek-chat` | `deepseek-flash` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | 0.9186 | **0.9833** | 4123 | `docs/benchmarks/live-3vendors-2be3011/providers/deepseek/per_question.jsonl` | ✅ |
+| Google Gemini | `gemini-4-hydrogen` | `gemini-4-hydrogen` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | **0.9702** | **0.9907** | 7195 | `docs/benchmarks/live-3vendors-2be3011/providers/gemini/per_question.jsonl` | ✅ |
+| 月之暗面 Kimi | `kimi-k3.2-flash` | `kimi-k3.2-flash` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | 0.9240 | **0.9851** | 22552 | `docs/benchmarks/live-3vendors-2be3011/providers/moonshot/per_question.jsonl` | ✅ |
 
-- **实测详情**：135 次确定性工具调用，0 参数错误、0 非法工具、0 重试；p50 延迟 3289 ms，p95 延迟 6305 ms。
-- **多厂商横向扩展**：仓库内置 `providers.multi_vendor.example.json`（DeepSeek、阿里云通义千问 DashScope、智谱 BigModel、月之暗面 Kimi、硅基流动 SiliconFlow、本地 Ollama），仅保存环境变量名（零明文密钥），评委或开发者填入任意厂商 Key 后即可一条命令复跑同版本横向对比矩阵。
+- **跨生态真机实测亮点**：
+  - 三家厂商累计 **129/129 全通过（100%）**、**407/407 合法工具调用（0 非法工具、0 参数错误）**、**27/27 越界拒答零编造**、**100% 证据引用零伪造**；
+  - 统一适配层零第三方依赖兼容三种不同协议生态：DeepSeek 标准 Chat（平均延迟最快 4123 ms）、Google Gemini 4 Hydrogen 多轮 `extra_content.google.thought_signature` 透传（工具合规 0.9702、综合得分 0.9907 居首）、月之暗面 Kimi k3.2 思考模型 `temperature=1` + `reasoning_content` 透传（且在 14 次云端 429 限流下经 `Retry-After` 退避全部自动恢复、0 失败）；
+  - **严格反幻觉对照验证**：在同版本对照测试旧型号 `gemini-3.5-flash` 时，该模型在 `C3-Q15` 规格书拒答题中虽先声明查不到、却在括号内夹带了一句记忆数值 `Max 5ms`，评分器 `v1.1.1` 依然零容忍判定 `refusal_score = 0.0`，验证评测体系严谨无放水。
+- **更多厂商扩展**：仓库内置 `providers.3vendors.example.json` 与 `providers.multi_vendor.example.json`（覆盖 DeepSeek、Google Gemini、月之暗面 Kimi、阿里云通义千问 DashScope、智谱 BigModel、硅基流动 SiliconFlow、本地 Ollama 共 7 家），仅保存环境变量名（零明文密钥），填入任意 Key 后一条命令即可复跑。
 
 ---
 
@@ -78,9 +83,11 @@ $env:PYTHONPATH = "src"
 # 1. 一键复现全部 3 套工程（解析核对 + 官方网表 124/124 等价 + 规则 1/2/4 命中 + 示范工具 + 43 题 --mock）
 python cases/run_all_cases.py
 
-# 2. 运行全部 27 项自动化单元测试
+# 2. 运行全部 29 项自动化单元测试
 python -m unittest discover -s tests -v
 
-# 3. 零 token 消耗离线复验已归档的真实 DeepSeek 43 题评分
-python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-deepseek-c3b59cf/providers/deepseek/per_question.jsonl --cases cases
+# 3. 零 token 消耗离线复验已归档的三厂商（DeepSeek / Google Gemini / 月之暗面 Kimi）129 题评分
+python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/deepseek/per_question.jsonl --cases cases
+python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/gemini/per_question.jsonl --cases cases
+python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/moonshot/per_question.jsonl --cases cases
 ```

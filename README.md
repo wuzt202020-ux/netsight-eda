@@ -46,21 +46,27 @@
 | --- | --- | --- | --- |
 | G1 | `.eprj3` 原理图确定性解析 | 单页/多页跨页网络标签、电源标识、原生总线 `DATA[0:3]`、墓碑行归并、86 引脚 0 误差变换；CAL-07 官方网表交叉核对 3/3 案例 124/124 引脚 **100% 电气等价**（[netlist_cross_check.md](docs/netlist_cross_check.md)） | ✅ 已完成并 100% 验证 |
 | G2 | 确定性只读审图工具集 | 提供 11 个确定性审图工具（`project_summary`、`find_net`、`pin_net`、`trace_pin`、`net_fanout`、`path_between`、`list_floating`、`cross_page_nets`、`power_tree`、`bom_attr`、`rule_checks`），3 案 74/74 黄金调用全绿，种子缺陷 100% 精准零误报 | ✅ 已完成并全绿 |
-| G3 | 审图问答正确率与防幻觉 | 真实 DeepSeek API（`deepseek-chat` → `deepseek-flash`）43 题全量实测 **43/43 通过（100%）**：可答 **100% (34/34)**、越界拒答 **100% (9/9，零编造)**、证据引用 **100%**、工具合规 **0.9403**、综合得分 **0.9847**（`verified_pass: true`） | ✅ 已完成并真机全绿 |
+| G3 | 审图问答正确率与防幻觉 | **3 厂商同版本 129/129 全通过（100%）**：DeepSeek (`0.9833`)、Google Gemini `gemini-4-hydrogen` (`0.9907`)、月之暗面 Kimi `kimi-k3.2-flash` (`0.9851`)；三家可答均 **100% (34/34)**、越界拒答均 **100% (9/9，零编造)**、证据引用 **100%**、407/407 工具调用全部合法 | ✅ 已完成并三厂商全绿 |
 | G4 | 嘉立创 EDA 画布联动溯源 | 在运行中的嘉立创EDA专业版（V4.1.60+，实测 V4.1.148）中自动切页、选中图元、打红圈指示标记、区域聚焦缩放并导出 PNG 截图；CLI `locate` 与 MCP `netsight_locate` 均已真机验证通过 | ✅ 已完成并真机验证 |
-| G5 | 多模型厂商兼容性评测台 | 已落地 `netsight.eval` 43 题三维确定性评测与多厂商矩阵；首发 DeepSeek 真机实测通过并已归档脱敏日志（[compat_matrix.md](docs/benchmarks/live-deepseek-c3b59cf/compat_matrix.md)），内置 6 厂商模板支持一键横向扩展 | ✅ 已完成并归档真机证据 |
-| G6 | 一键复现与开源交付 | 3 套真实脱敏 `.eprj3` 异构工程 + 一键复现脚本（`cases/run_all_cases.py`）+ 三案说明卡片 + 27 项单测 + 真实跑批报告 + 演示脚本与投稿文案已入库；仅余录制演示视频并上传链接 | 🚧 仅待录制演示视频 |
+| G5 | 多模型厂商兼容性评测台 | 已落地 `netsight.eval` 43 题三维确定性评测与多厂商矩阵；**DeepSeek + Google Gemini + 月之暗面 Kimi 三厂商同版本 (`2be3011`) 全绿通过（`verified_vendor_count = 3`）**并归档完整脱敏日志（[compat_matrix.md](docs/benchmarks/live-3vendors-2be3011/compat_matrix.md)），内置 7 厂商模板支持一键横向扩展 | ✅ 已完成并三厂商全绿归档 |
+| G6 | 一键复现与开源交付 | 3 套真实脱敏 `.eprj3` 异构工程 + 一键复现脚本（`cases/run_all_cases.py`）+ 三案说明卡片 + 29 项单测 + 三厂商真实跑批报告 + 演示脚本与投稿文案已入库；仅余录制演示视频并上传链接 | 🚧 仅待录制演示视频 |
 
-### 真实大模型实测结果（`code_commit: c3b59cf`，评分规范 `v1.1.0`）
+### 真实多厂商大模型实测结果（`code_commit: 2be3011`，评分规范 `v1.1.1`，**兼容性加分厂商数 = 3**）
 
 | 厂商 | 模型名 | 实际响应版本 | case01 通过率 | case02 通过率 | case03 通过率 | 拒答准确率 | 证据引用率 | 工具合规 | 综合得分 | 平均耗时 | 验证通过 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DeepSeek | `deepseek-chat` | `deepseek-flash` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | 0.9403 | **0.9847** | 3993 ms | ✅ |
+| **DeepSeek** | `deepseek-chat` | `deepseek-flash` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | 0.9186 | **0.9833** | 4123 ms | ✅ |
+| **Google Gemini** | `gemini-4-hydrogen` | `gemini-4-hydrogen` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | **0.9702** | **0.9907** | 7195 ms | ✅ |
+| **月之暗面 Kimi** | `kimi-k3.2-flash` | `kimi-k3.2-flash` | 100% (14/14) | 100% (14/14) | 100% (15/15) | 100% (9/9) | 100% | 0.9240 | **0.9851** | 22552 ms | ✅ |
 
-> 完整脱敏评测日志与运行清单已公开归档于 [docs/benchmarks/live-deepseek-c3b59cf/](docs/benchmarks/live-deepseek-c3b59cf/compat_matrix.md)，评委可通过以下命令**零 token 消耗离线复验全部 43 题评分**：
+> 三家厂商在精确同一代码基线 `2be3011` 与同一题库 `golden_qa_v1.json` 上累计完成 **129 题真机实测（129/129 通过、407/407 合法工具调用、0 编造、0 伪造引用）**；适配层原生兼容标准 OpenAI 协议（DeepSeek）、Google Gemini `extra_content.google.thought_signature` 透传、以及 Kimi k3 思考模型 `temperature=1` + `reasoning_content` 透传与 429 限流退避恢复。
+>
+> 完整脱敏评测日志与运行清单已公开归档于 [docs/benchmarks/live-3vendors-2be3011/](docs/benchmarks/live-3vendors-2be3011/compat_matrix.md)，评委可通过以下命令**零 token 消耗离线复验全部三厂商 129 题评分**：
 > ```powershell
 > $env:PYTHONPATH = "src"
-> python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-deepseek-c3b59cf/providers/deepseek/per_question.jsonl --cases cases
+> python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/deepseek/per_question.jsonl --cases cases
+> python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/gemini/per_question.jsonl --cases cases
+> python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question docs/benchmarks/live-3vendors-2be3011/providers/moonshot/per_question.jsonl --cases cases
 > ```
 
 ---
@@ -74,11 +80,12 @@ Netsight-EDA/
 ├── pyproject.toml            # Python 包与命令行入口配置（Python >= 3.10，零外部依赖）
 ├── .env.example              # 多厂商 API 环境变量模板（真实 .env 已被 .gitignore 隔离）
 ├── providers.example.json    # 单厂商（DeepSeek）评测配置示例
-├── providers.multi_vendor.example.json  # 6 厂商（DeepSeek/通义/智谱/Kimi/硅基流动/Ollama）多模型兼容配置模板
+├── providers.3vendors.example.json      # 已实测全绿的 3 厂商（DeepSeek + Google Gemini + Kimi）同版本配置
+├── providers.multi_vendor.example.json  # 7 厂商（DeepSeek/Gemini/Kimi/通义/智谱/硅基流动/Ollama）多模型兼容配置模板
 ├── docs/
 │   ├── architecture.md               # 系统架构与核心数据契约
 │   ├── eprj3_format_calibration.md   # V4.1.148 真机格式校准规范（CAL-01~10）
-│   ├── eval_scoring_spec.md          # 43 题三维确定性打分与多厂商兼容矩阵细则（v1.1.0）
+│   ├── eval_scoring_spec.md          # 43 题三维确定性打分与多厂商兼容矩阵细则（v1.1.1）
 │   ├── netlist_cross_check.md        # CAL-07 官方 Protel2 网表 100% 等价核对报告
 │   ├── demo_video_script.md          # 3 分 40 秒参赛演示视频分镜脚本
 │   ├── oshwhub_submission.md         # OSHWHub 参赛投稿文案与评审摘要
@@ -106,7 +113,7 @@ Netsight-EDA/
 │   ├── case01_basic_power_led/       # 单页 5V→3.3V LDO + 双 LED + NE555（含 README 与悬空脚 U2.7）
 │   ├── case02_multipage_mcu_sensor/  # 3 页 MCU + EEPROM（含 README、跨页网络与 UART_TX/TXD 隐患）
 │   └── case03_hierarchy_bus_audit/   # 混合电源域 + 比较器 + 原生总线 DATA[0:3]（含 README 与 4 项隐患）
-└── tests/                    # 27 项自动化单元测试、真机案例回归与协议测试
+└── tests/                    # 29 项自动化单元测试、真机案例回归与协议测试
 ```
 
 ---
@@ -127,7 +134,7 @@ python cases/run_all_cases.py
 python -m netsight info
 python -m netsight tools
 
-# 3. 运行全部 27 项自动化测试（含 74 条黄金工具调用、43 题评分、MCP 协议与一键复现回归）
+# 3. 运行全部 29 项自动化测试（含 74 条黄金工具调用、43 题评分、多厂商协议透传、MCP 与一键复现回归）
 python -m unittest discover -s tests -v
 
 # 4. 复现 CAL-07 官方网表 100% 电气等价交叉核对
@@ -161,8 +168,8 @@ python -m netsight ask cases/case02_multipage_mcu_sensor/project "I2C_SDA 跨了
 # 无密钥离线验证 43 题评测与兼容矩阵全链路（--mock 确定性模式）
 python -m netsight.eval.compat_matrix --providers providers.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat --mock
 
-# 真实多厂商兼容矩阵跑批（去掉 --mock）
-python -m netsight.eval.compat_matrix --providers providers.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat
+# 真实三厂商（DeepSeek + Google Gemini + 月之暗面 Kimi）同版本兼容矩阵跑批（去掉 --mock）
+python -m netsight.eval.compat_matrix --providers providers.3vendors.example.json --golden cases/golden_qa_v1.json --cases cases --out outputs/compat
 
 # 对已有 per_question.jsonl 离线重打分（不消耗模型 token）
 python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question outputs/compat/<run_id>/providers/deepseek/per_question.jsonl --cases cases
@@ -194,4 +201,4 @@ python -m netsight.eval.score --golden cases/golden_qa_v1.json --per-question ou
 - **Phase 1（已完成）**：86 引脚真机校准 + `.eprj3` 离线解析器 + 确定性图谱引擎 + 11 个只读审图工具 + 3 套真实脱敏工程与官方网表 100% 等价验证。
 - **Phase 2（已完成）**：薄 LLM 多厂商适配层（DeepSeek API 首发）+ 越界拒答护栏 + 嘉立创 EDA 画布高亮/红圈/聚焦/截图联动 + Markdown 审图报告。
 - **Phase 3（已完成）**：43 题三维确定性评测与多厂商兼容矩阵（`netsight.eval`）+ 对外 MCP Server 与中文 Skill 全部完工。
-- **Phase 4（真实跑批已全绿归档，进入最终录屏与提交）**：一键复现套件（`cases/run_all_cases.py`）、三案说明卡片、6 厂商配置模板、真实 DeepSeek API 43/43 全绿归档与演示脚本/投稿文案全部就绪，按 [demo_video_script.md](docs/demo_video_script.md) 完成录屏即可提交参赛。
+- **Phase 4（三厂商 129/129 真机全绿归档，进入最终录屏与提交）**：一键复现套件（`cases/run_all_cases.py`）、三案说明卡片、7 厂商配置模板、**DeepSeek + Google Gemini (`gemini-4-hydrogen`) + 月之暗面 Kimi (`kimi-k3.2-flash`) 三厂商同版本 129/129 全绿归档**与演示脚本/投稿文案全部就绪，按 [demo_video_script.md](docs/demo_video_script.md) 完成录屏即可提交参赛。
