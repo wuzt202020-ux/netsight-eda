@@ -1,0 +1,45 @@
+# ==========================================
+# 严格防泄密规则（严禁将任何 API Key / 私钥提交到仓库！）
+# ==========================================
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*secret*.json
+*secrets*.json
+*credential*.json
+config.local.json
+
+# ==========================================
+# Python 构建、缓存与虚拟环境
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# 编辑器、系统与嘉立创 EDA 临时文件
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+NVIDIA Corporation/
+*.log
+*.tmp
+*.bak
+runs/
+outputs/
+!outputs/.gitkeep

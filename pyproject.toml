@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netsight-eda"
+version = "0.1.0"
+description = "NetSight 图鉴：面向嘉立创EDA专业版的可溯源原理图审图与问答智能体（确定性语义图谱 + 编辑器高亮定位 + 多模型兼容评测台）"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "wuzt", email = "wuzt202020@gmail.com" },
+]
+keywords = ["jlceda", "easyeda", "eda", "schematic", "ai-agent", "mcp", "eprj3"]
+dependencies = []
+
+[project.scripts]
+netsight = "netsight.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
